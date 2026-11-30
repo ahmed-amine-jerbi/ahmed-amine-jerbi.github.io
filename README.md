@@ -56,10 +56,11 @@ outlines, which made the PDFs about five times larger (230 KB instead of 50 KB).
 
 - With "reduce motion" turned on in the OS, nothing scrubs or spins: the stack stays still behind the
   first screen and every skill group is shown at once.
-- If WebGL is unavailable, the canvas and its zoom controls are hidden and the page works without them.
-- The 3D view spins on its own and stops while you drag it. Zoom with the on-screen buttons, a
-  double-click, a pinch (or Ctrl + wheel) over the stack, or the + / - / 0 keys. Clicking a layer
-  scrolls to that skill group.
+- If WebGL is unavailable, the canvas is hidden and the page works without it.
+- The 3D view is drawn at a fixed 150% zoom, with no zoom controls. It spins on its own and stops
+  while you drag it. Clicking a layer scrolls to that skill group. In the skills section the view
+  slides so the current layer sits in the middle, and that layer grows, lightens and turns ochre while
+  the others fade back.
 - The site is dark only; the 3D scene reads its colours (`--sea`, `--saffron`) from the same CSS variables.
 
 ## Deploy

@@ -1,19 +1,21 @@
-/* Drafting table at night: flat navy, a fine grid, sea cyan for structure, saffron for the one
-   thing in focus. Surfaces are flat panels with hairline borders; nothing glows or blurs. */
+/* Tunis at night: graphite, whitewash for text and hairlines, Sidi Bou Said door blue for
+   structure, ochre for the one thing in focus. Surfaces are flat panels with hairline borders on a
+   fine drafting grid; nothing glows or blurs. The 3D stack reads --sea and --saffron from here. */
 :root {
   color-scheme: dark;
 
-  --night: #0a0f1a;
-  --panel: #0f1727;
-  --panel-raised: #131d31;
-  --line: rgba(150, 175, 215, 0.13);
-  --line-strong: rgba(150, 175, 215, 0.26);
-  --ink: #e8edf5;
-  --ink-soft: #9ba7bc;
-  --ink-faint: #67738b;
-  --sea: #52c7dc;
-  --saffron: #f2b544;
-  --saffron-ink: #1c1405;
+  --night: #121316;
+  --panel: #17191d;
+  --panel-raised: #1c1f24;
+  --line: rgba(232, 226, 214, 0.12);
+  --line-strong: rgba(232, 226, 214, 0.24);
+  --ink: #efebe3;
+  --ink-soft: #ada79c;
+  --ink-faint: #7d786f;
+  --sea: #5e95d6;
+  --saffron: #dfa03f;
+  --saffron-hover: #e9b45e;
+  --saffron-ink: #1d1406;
 
   --font: "Archivo", "Segoe UI", system-ui, sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
@@ -162,15 +164,15 @@ a {
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
-  background: linear-gradient(180deg, #0b1220 0%, var(--night) 60%);
+  background: linear-gradient(180deg, #16181c 0%, var(--night) 60%);
 }
 
 .backdrop__grid {
   position: absolute;
   inset: -40vh 0;
   background-image:
-    linear-gradient(rgba(150, 175, 215, 0.055) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(150, 175, 215, 0.055) 1px, transparent 1px);
+    linear-gradient(rgba(232, 226, 214, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(232, 226, 214, 0.055) 1px, transparent 1px);
   background-size: 96px 96px;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
   mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
@@ -217,64 +219,6 @@ a {
 
 .stack-tooltip.is-visible {
   opacity: 1;
-}
-
-/* Zoom controls for the 3D view; main.js shows them while the stack is on screen. */
-.stack-controls {
-  position: fixed;
-  right: var(--pad-x);
-  bottom: var(--space-5);
-  z-index: 15;
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
-  padding: var(--space-1);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius);
-  background: rgba(15, 23, 39, 0.94);
-  opacity: 0;
-  transform: translateY(8px);
-  pointer-events: none;
-  transition: opacity 250ms var(--ease-out), transform 250ms var(--ease-out);
-}
-
-.stack-controls.is-visible {
-  opacity: 1;
-  transform: none;
-  pointer-events: auto;
-}
-
-.stack-controls__button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  border: 0;
-  border-radius: var(--radius-s);
-  background: transparent;
-  color: var(--ink);
-  cursor: pointer;
-  transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out);
-}
-
-.stack-controls__button:hover:not(:disabled) {
-  background: rgba(150, 175, 215, 0.12);
-  color: var(--saffron);
-}
-
-.stack-controls__button:disabled {
-  color: var(--ink-faint);
-  cursor: default;
-}
-
-.stack-controls__level {
-  min-width: 3rem;
-  color: var(--ink-soft);
-  font-family: var(--mono);
-  font-size: var(--step--2);
-  font-variant-numeric: tabular-nums;
-  text-align: center;
 }
 
 .site-header,
@@ -430,8 +374,8 @@ main {
 }
 
 .button:hover {
-  background: #f7c766;
-  border-color: #f7c766;
+  background: var(--saffron-hover);
+  border-color: var(--saffron-hover);
 }
 
 .button:active {
@@ -446,7 +390,7 @@ main {
 
 .button--ghost:hover {
   border-color: var(--ink-soft);
-  background: rgba(150, 175, 215, 0.08);
+  background: rgba(232, 226, 214, 0.08);
 }
 
 .button--small {
@@ -666,7 +610,7 @@ body.can-drag .hero__hint-pointer {
 .stack__text {
   max-width: 31rem;
   padding: var(--space-6);
-  background: rgba(15, 23, 39, 0.94);
+  background: rgba(23, 25, 29, 0.94);
 }
 
 .stack__text .section-title {
@@ -784,7 +728,7 @@ body.can-drag .hero__hint-pointer {
 
 .ticker__row--reverse .ticker__item {
   color: transparent;
-  -webkit-text-stroke: 1px rgba(150, 175, 215, 0.4);
+  -webkit-text-stroke: 1px rgba(232, 226, 214, 0.4);
 }
 
 .ticker__row--reverse .ticker__item::after {
@@ -941,7 +885,7 @@ body.can-drag .hero__hint-pointer {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: rgba(150, 175, 215, 0.25);
+  background: rgba(232, 226, 214, 0.25);
 }
 
 .shot__bar em {
@@ -971,7 +915,7 @@ body.can-drag .hero__hint-pointer {
 
 .flow__lines path {
   fill: none;
-  stroke: rgba(150, 175, 215, 0.45);
+  stroke: rgba(232, 226, 214, 0.45);
   stroke-width: 1.5;
 }
 
@@ -982,12 +926,12 @@ body.can-drag .hero__hint-pointer {
 
 .flow__nodes rect {
   fill: var(--panel-raised);
-  stroke: rgba(150, 175, 215, 0.35);
+  stroke: rgba(232, 226, 214, 0.35);
   stroke-width: 1.25;
 }
 
 .flow__nodes .flow__decision {
-  fill: rgba(82, 199, 220, 0.1);
+  fill: rgba(94, 149, 214, 0.1);
   stroke: var(--sea);
 }
 
@@ -1022,7 +966,7 @@ body.can-drag .hero__hint-pointer {
 
 .flow__packet {
   fill: var(--saffron);
-  stroke: rgba(242, 181, 68, 0.3);
+  stroke: rgba(223, 160, 63, 0.3);
   stroke-width: 8;
   opacity: 0;
 }
@@ -1374,11 +1318,6 @@ body.can-drag .hero__hint-pointer {
 
 @media (max-width: 760px) {
   .site-header__nav {
-    display: none;
-  }
-
-  /* Phones turn the stack by touch alone; the zoom buttons only covered it. */
-  .stack-controls {
     display: none;
   }
 

@@ -41,6 +41,19 @@ const PACKETS_PER_CONNECTOR = 2;
 const DRAG_TURN_PER_PIXEL = 0.008;
 const DRAG_CLICK_TOLERANCE_PX = 5;
 const MAX_PIXEL_RATIO = 1.5;
+// If the frames drawn at a higher pixel ratio average slower than this over a sample, the canvas
+// drops to a pixel ratio of 1 for the rest of the visit (a 150% stack fills a lot of pixels).
+const SLOW_FRAME_MS = 22;
+const FRAMES_PER_SAMPLE = 90;
+// While the stack spins under a still cursor, hover picking runs at most this often (seconds).
+const PICK_INTERVAL = 0.1;
+// The stack is always drawn at 150%; there are no zoom controls.
+const VIEW_ZOOM = 1.5;
+// While a layer is lit: how fast the view slides to centre it (per second), how much it grows,
+// and how far the other layers fade back. It stands out by flat means only, never a glow.
+const FOLLOW_PER_SECOND = 5;
+const FOCUS_GROWTH = 0.1;
+const UNLIT_PRESENCE = 0.16;
 
 /**
  * The layered "system" beside the page: one plate per skill layer (top to bottom in the same order
@@ -49,14 +62,15 @@ const MAX_PIXEL_RATIO = 1.5;
  *
  * main.js owns `pose`. Scroll-scrubbed values tell the story: spread, focus, turn, tilt, screenX/Y and
  * dim for the skills section, `away` (0 to 1) for leaving it and `arrive` (0 to 1) for reaching the
- * contact section. Time-based values (visibility, scale, assemble) play the page-load intro, and
- * zoom follows the controls. This module draws the blend and handles the pointer: hover, drag to
- * turn, click a layer, double-click and pinch (or Ctrl + wheel) to zoom.
+ * contact section. Time-based values (visibility, scale, assemble) play the page-load intro. The
+ * zoom is fixed (VIEW_ZOOM). While one layer is lit, the view slides so that layer sits in the middle,
+ * and it grows, its plate lightens and its parts turn ochre while the others fade back. This module draws the blend and
+ * handles the pointer: hover, drag to turn, click a layer.
  *
  * Nothing is drawn while the stack is invisible, so the projects and education sections cost no
  * GPU time at all.
  */
-export function createStackScene(canvas, { reducedMotion, onLayerHover, onLayerSelect, onZoomRequest, onZoomToggle }) {
+export function createStackScene(canvas, { reducedMotion, onLayerHover, onLayerSelect }) {
   let renderer;
   try {
     renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
@@ -84,7 +98,6 @@ export function createStackScene(canvas, { reducedMotion, onLayerHover, onLayerS
     assemble: 0,
     visibility: 1,
     scale: 1,
-    zoom: 1,
     contactX: 0.8,
     contactY: 0.55,
     contactScale: 0.8,
@@ -113,7 +126,7 @@ export function createStackScene(canvas, { reducedMotion, onLayerHover, onLayerS
   const packets = buildPackets(palette);
   const shadow = buildContactShadow();
 
-  scene.add(new AmbientLight(0xc8d6ff, 0.35));
+  scene.add(new AmbientLight(0xdcdde0, 0.35));
   const keyLight = new DirectionalLight(0xfff3e0, 1.6);
   keyLight.position.set(5, 10, 7);
   scene.add(keyLight);
@@ -137,7 +150,6 @@ export function createStackScene(canvas, { reducedMotion, onLayerHover, onLayerS
   const pointer = { x: 0, y: 0, smoothX: 0, smoothY: 0, clientX: 0, clientY: 0, canInteract: false, moved: false };
   const drag = {
     isActive: false,
-    isResetting: false,
     startX: 0,
     startY: 0,
     lastX: 0,
@@ -150,12 +162,19 @@ export function createStackScene(canvas, { reducedMotion, onLayerHover, onLayerS
   };
   const hoverAmounts = layers.map(() => 0);
   const flashAmounts = layers.map(() => 0);
+  const focusAmounts = layers.map(() => 0);
+  const middleIndex = (layers.length - 1) / 2;
+  // The layer the view is centred on, eased. The middle index centres the whole stack.
+  let followIndex = middleIndex;
   let hoveredLayer = -1;
   let spinAngle = 0;
   let spinSpeed = reducedMotion ? 0 : SPIN_PER_SECOND;
   let clock = 0;
+  let lastPickTime = -1;
   let lastFrameTime = performance.now();
   let isRunning = false;
+  let maxPixelRatio = MAX_PIXEL_RATIO;
+  const frameSample = { count: 0, totalMs: 0 };
 
   let width = 0;
   let height = 0;
@@ -165,7 +184,7 @@ export function createStackScene(canvas, { reducedMotion, onLayerHover, onLayerS
   window.addEventListener("resize", resize);
   document.addEventListener("visibilitychange", () => (document.hidden ? stop() : start()));
 
-  return { pose, flashLayer, resetView, warmUp, start };
+  return { pose, flashLayer, warmUp, start };
 
   /** Compiles every shader and draws one frame, so the first visible frames don't stall. */
   function warmUp() {
@@ -178,12 +197,6 @@ export function createStackScene(canvas, { reducedMotion, onLayerHover, onLayerS
   /** A short white flash and lift on one layer, to confirm a click. */
   function flashLayer(index) {
     flashAmounts[index] = 1;
-  }
-
-  /** Eases the dragged rotation back to the default angle. */
-  function resetView() {
-    drag.velocity = 0;
-    drag.isResetting = true;
   }
 
   function start() {
@@ -205,7 +218,8 @@ export function createStackScene(canvas, { reducedMotion, onLayerHover, onLayerS
     }
     requestAnimationFrame(frame);
 
-    const elapsedSeconds = Math.min((now - lastFrameTime) / 1000, 0.1);
+    const frameMs = now - lastFrameTime;
+    const elapsedSeconds = Math.min(frameMs / 1000, 0.1);
     lastFrameTime = now;
 
     const blend = blendedPose();
@@ -219,6 +233,25 @@ export function createStackScene(canvas, { reducedMotion, onLayerHover, onLayerS
     }
     update(elapsedSeconds, blend);
     renderer.render(scene, camera);
+    watchFrameTime(frameMs);
+  }
+
+  /** Steps the pixel ratio down to 1 once if drawing is too slow. Long gaps (a hidden tab) don't count. */
+  function watchFrameTime(frameMs) {
+    if (renderer.getPixelRatio() <= 1 || frameMs > 100) {
+      return;
+    }
+    frameSample.count += 1;
+    frameSample.totalMs += frameMs;
+    if (frameSample.count < FRAMES_PER_SAMPLE) {
+      return;
+    }
+    if (frameSample.totalMs / frameSample.count > SLOW_FRAME_MS) {
+      maxPixelRatio = 1;
+      resize();
+    }
+    frameSample.count = 0;
+    frameSample.totalMs = 0;
   }
 
   function update(elapsedSeconds, blend) {
@@ -232,7 +265,10 @@ export function createStackScene(canvas, { reducedMotion, onLayerHover, onLayerS
 
     stack.rotation.y = -0.65 + blend.turn + spinAngle + drag.turn + pointer.smoothX * POINTER_TILT;
     stack.rotation.x = blend.tilt + drag.tilt + pointer.smoothY * POINTER_TILT * 0.5;
-    stack.scale.setScalar(blend.scale * pose.zoom * responsiveScale());
+    const scale = blend.scale * VIEW_ZOOM * responsiveScale();
+    stack.scale.setScalar(scale);
+    // Slide the stack so the followed layer sits where the middle of the stack would be.
+    stack.position.y = (followIndex - middleIndex) * spacingFor(blend.spread) * scale;
 
     pointerLight.position.set(pointer.smoothX * 12, -pointer.smoothY * 6 + 3, 5);
     camera.setViewOffset(width, height, -(blend.screenX - 0.5) * width, -(blend.screenY - 0.5) * height, width, height);
@@ -282,45 +318,49 @@ export function createStackScene(canvas, { reducedMotion, onLayerHover, onLayerS
     if (drag.isActive) {
       return;
     }
-    if (drag.isResetting) {
-      drag.turn *= 0.88;
-      drag.tilt *= 0.88;
-      if (Math.abs(drag.turn) < 0.001 && Math.abs(drag.tilt) < 0.001) {
-        drag.isResetting = false;
-      }
-      return;
-    }
     drag.turn += drag.velocity;
     drag.velocity *= 0.94;
     drag.tilt *= 0.95;
   }
 
+  function spacingFor(spread) {
+    return SPACING_COLLAPSED + (SPACING_EXPLODED - SPACING_COLLAPSED) * spread;
+  }
+
   function updateLayers(elapsedSeconds, blend) {
-    const spacing = SPACING_COLLAPSED + (SPACING_EXPLODED - SPACING_COLLAPSED) * blend.spread;
-    const middleIndex = (layers.length - 1) / 2;
+    const spacing = spacingFor(blend.spread);
     const isFocusing = blend.focus >= 0;
     const litByPointer = hoveredLayer >= 0 ? hoveredLayer : pose.hover;
+    const ease = (rate) => (reducedMotion ? 1 : 1 - Math.exp(-elapsedSeconds * rate));
+
+    // The focus is scrubbed by the scroll; following it eases, so the view glides between layers.
+    followIndex += ((isFocusing ? blend.focus : middleIndex) - followIndex) * ease(FOLLOW_PER_SECOND);
 
     layers.forEach((layer, index) => {
       const target = index === litByPointer ? 1 : 0;
       hoverAmounts[index] += (target - hoverAmounts[index]) * Math.min(1, elapsedSeconds * 10);
       flashAmounts[index] = Math.max(0, flashAmounts[index] - elapsedSeconds * 1.6);
+      // Narrower than a linear fade, so one layer at a time reads as the lit one.
+      const focusTarget = isFocusing ? smoothstep(0, 1, 1 - Math.abs(blend.focus - index) * 1.6) : 0;
+      focusAmounts[index] += (focusTarget - focusAmounts[index]) * ease(8);
 
-      const focusAmount = isFocusing ? Math.max(0, 1 - Math.abs(blend.focus - index)) : 0;
+      const focusAmount = focusAmounts[index];
       const lit = Math.max(focusAmount, hoverAmounts[index], flashAmounts[index]);
-      const presence = isFocusing ? 0.35 + 0.65 * lit : 1;
+      const presence = isFocusing ? UNLIT_PRESENCE + (1 - UNLIT_PRESENCE) * lit : 1;
       const opacity = presence * blend.visibility;
       const flashLift = Math.sin(flashAmounts[index] * Math.PI) * 0.35;
 
       // Lift the hovered layer only once there is room; in the assembled stack it would cut into the one above.
       layer.group.position.y = (middleIndex - index) * spacing + hoverAmounts[index] * 0.14 * blend.spread + flashLift;
+      layer.group.scale.setScalar(1 + FOCUS_GROWTH * focusAmount);
       layer.plateMaterial.opacity = opacity;
+      layer.plateMaterial.color.copy(shared.plate).lerp(shared.plateLit, focusAmount);
       layer.detailMaterial.opacity = opacity;
       layer.detailMaterial.color.copy(shared.ceramic).lerp(palette.saffron, lit * 0.85);
-      layer.detailMaterial.emissive.copy(palette.saffron).multiplyScalar(lit * 0.18);
+      layer.detailMaterial.emissive.copy(palette.saffron).multiplyScalar(lit * 0.18 + focusAmount * 0.12);
       layer.ledMaterial.opacity = opacity;
       layer.ledMaterial.color.copy(palette.sea).lerp(palette.saffron, lit);
-      layer.line.opacity = (0.35 + 0.55 * lit) * opacity;
+      layer.line.opacity = Math.min(1, 0.35 + 0.65 * lit) * opacity;
       layer.line.color.copy(palette.sea).lerp(palette.saffron, lit).lerp(white, flashAmounts[index] * 0.8);
     });
 
@@ -338,10 +378,11 @@ export function createStackScene(canvas, { reducedMotion, onLayerHover, onLayerS
       setHoveredLayer(-1);
       return;
     }
-    if (!pointer.moved && spinSpeed < 0.01) {
+    if (!pointer.moved && (spinSpeed < 0.01 || clock - lastPickTime < PICK_INTERVAL)) {
       return;
     }
     pointer.moved = false;
+    lastPickTime = clock;
     raycaster.setFromCamera(pointerNdc, camera);
     const [hit] = raycaster.intersectObjects(pickMeshes, false);
     const index = hit ? pickTargets.find((target) => target.mesh === hit.object).index : -1;
@@ -400,7 +441,6 @@ export function createStackScene(canvas, { reducedMotion, onLayerHover, onLayerS
       // Remember the layer under the cursor now: while the button is held, hover picking pauses.
       drag.pressedLayer = hoveredLayer;
       drag.isActive = true;
-      drag.isResetting = false;
       drag.startX = drag.lastX = event.clientX;
       drag.startY = drag.lastY = event.clientY;
       drag.moved = 0;
@@ -420,25 +460,6 @@ export function createStackScene(canvas, { reducedMotion, onLayerHover, onLayerS
       }
       drag.pressedLayer = -1;
     });
-
-    window.addEventListener("dblclick", (event) => {
-      if (isOverDragArea(event.target) && pose.shown > 0.5) {
-        onZoomToggle?.();
-      }
-    });
-
-    // Trackpad pinch arrives as a wheel event with ctrlKey; only take it over the stack itself.
-    window.addEventListener(
-      "wheel",
-      (event) => {
-        if (!event.ctrlKey || !isOverDragArea(event.target) || pose.shown < 0.5) {
-          return;
-        }
-        event.preventDefault();
-        onZoomRequest?.(Math.exp(-event.deltaY * 0.01));
-      },
-      { passive: false },
-    );
   }
 
   function responsiveScale() {
@@ -456,7 +477,7 @@ export function createStackScene(canvas, { reducedMotion, onLayerHover, onLayerS
     width = canvas.clientWidth;
     height = canvas.clientHeight;
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, maxPixelRatio));
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
 
@@ -493,7 +514,9 @@ function readPalette() {
 /** Geometries every layer reuses, so the whole stack is built from a handful of buffers. */
 function buildSharedMaterials() {
   return {
-    ceramic: new Color("#d9e0ea"),
+    ceramic: new Color("#e8e3d8"),
+    plate: new Color("#23262c"),
+    plateLit: new Color("#3a3f48"),
     plateGeometry: new RoundedBoxGeometry(PLATE.width, PLATE.height, PLATE.depth, 3, PLATE.radius),
     plateOutline: new EdgesGeometry(new BoxGeometry(PLATE.width, PLATE.height, PLATE.depth)),
     led: new BoxGeometry(0.12, 0.025, 0.025),
@@ -505,8 +528,8 @@ function buildLayers(palette, shared) {
 
   return buildersTopToBottom.map((buildDetails) => {
     const group = new Group();
-    const plateMaterial = new MeshStandardMaterial({ color: "#1a2438", metalness: 0.7, roughness: 0.3, transparent: true });
-    const detailMaterial = new MeshStandardMaterial({ color: shared.ceramic, metalness: 0.05, roughness: 0.55, transparent: true, emissive: "#000000" });
+    const plateMaterial = new MeshStandardMaterial({ color: shared.plate, metalness: 0.7, roughness: 0.3, transparent: true });
+    const detailMaterial = new MeshStandardMaterial({ color: shared.ceramic, metalness: 0.05, roughness: 0.55, transparent: true });
     const ledMaterial = new MeshBasicMaterial({ color: palette.sea, transparent: true });
     const line = new LineBasicMaterial({ color: palette.sea, transparent: true, depthWrite: false });
 
@@ -683,21 +706,25 @@ function buildPackets(palette) {
   return { group, update };
 }
 
-/** A soft dark patch under the stack that grounds it, instead of a glow. */
-function buildContactShadow() {
+/** A round soft spot that fades out to the edge: `rgb` at alpha `centre`, then `middle`, then 0. */
+function buildSoftSpot(rgb, [centre, middle]) {
   const size = 128;
   const canvas = document.createElement("canvas");
   canvas.width = size;
   canvas.height = size;
   const context = canvas.getContext("2d");
   const gradient = context.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-  gradient.addColorStop(0, "rgba(0, 0, 0, 0.7)");
-  gradient.addColorStop(0.55, "rgba(0, 0, 0, 0.25)");
-  gradient.addColorStop(1, "rgba(0, 0, 0, 0)");
+  gradient.addColorStop(0, `rgba(${rgb}, ${centre})`);
+  gradient.addColorStop(0.5, `rgba(${rgb}, ${middle})`);
+  gradient.addColorStop(1, `rgba(${rgb}, 0)`);
   context.fillStyle = gradient;
   context.fillRect(0, 0, size, size);
+  return new CanvasTexture(canvas);
+}
 
-  const material = new MeshBasicMaterial({ map: new CanvasTexture(canvas), transparent: true, depthWrite: false });
+/** A soft dark patch under the stack that grounds it, instead of a glow. */
+function buildContactShadow() {
+  const material = new MeshBasicMaterial({ map: buildSoftSpot("0, 0, 0", [0.7, 0.27]), transparent: true, depthWrite: false });
   const plane = new Mesh(new PlaneGeometry(6, 4.6), material);
   plane.rotation.x = -Math.PI / 2;
   return plane;
