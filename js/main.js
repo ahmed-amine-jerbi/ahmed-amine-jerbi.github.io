@@ -16,17 +16,10 @@ const layerNames = layerItems.map((item) => item.querySelector(".layer__name").t
 const STACK_STORY = { apartUnits: 1, perLayerUnits: 1, tailUnits: 0.4 };
 const STACK_STORY_TOTAL = STACK_STORY.apartUnits + STACK_STORY.perLayerUnits * (layerItems.length - 1) + STACK_STORY.tailUnits;
 
-const zoomControls = document.querySelector(".stack-controls");
-const zoomInButton = zoomControls.querySelector('[data-zoom="in"]');
-const zoomOutButton = zoomControls.querySelector('[data-zoom="out"]');
-const zoomLevel = zoomControls.querySelector(".stack-controls__level");
-
 const stackScene = createStackScene(canvas, {
   reducedMotion: prefersReducedMotion,
   onLayerHover: showLayerHover,
   onLayerSelect: scrollToLayer,
-  onZoomRequest: (factor) => zoomBy(factor),
-  onZoomToggle: () => toggleZoom(),
 });
 const pose = stackScene?.pose;
 const canAnimate = !prefersReducedMotion && Boolean(gsap && ScrollTrigger);
@@ -37,7 +30,6 @@ let scrollVelocity = 0;
 trackHeaderBorder();
 markCurrentNavLink();
 bindLayerList();
-bindZoomControls();
 bindAnchorLinks();
 showTunisTime();
 
@@ -389,8 +381,8 @@ function choreographStack() {
   const media = gsap.matchMedia();
   media.add({ isNarrow: "(max-width: 760px)", isWide: "(min-width: 761px)" }, ({ conditions }) => {
     const place = conditions.isNarrow
-      ? { hero: [0.5, 0.21], stack: [0.5, 0.26], contact: [0.5, 0.2] }
-      : { hero: [0.72, 0.48], stack: [0.68, 0.52], contact: [0.78, 0.52] };
+      ? { hero: [0.5, 0.23], stack: [0.5, 0.26], contact: [0.5, 0.2] }
+      : { hero: [0.72, 0.48], stack: [0.7, 0.52], contact: [0.83, 0.52] };
     // Short phones have no room for both the stack and the name, so the stack starts faint.
     const heroDim = conditions.isNarrow && window.innerHeight < 700 ? 0.25 : 1;
 
@@ -407,7 +399,8 @@ function choreographStack() {
       dim: heroDim,
       contactX: place.contact[0],
       contactY: place.contact[1],
-      contactScale: 0.8,
+      // Smaller here than elsewhere so the 150% stack clears the email address.
+      contactScale: 0.52,
       // On a phone the stack sits behind the contact text, so it stays faint there.
       contactDim: conditions.isNarrow ? 0.3 : 1,
     });
@@ -450,79 +443,6 @@ function choreographStack() {
       arrive.scrollTrigger?.kill();
     };
   });
-}
-
-/* Zoom: buttons, double-click, pinch / Ctrl + wheel over the stack, and the + / - / 0 keys. */
-
-const ZOOM = { min: 0.6, max: 2.2, step: 1.3, toggled: 1.6 };
-let zoomTarget = 1;
-
-function zoomTo(value) {
-  if (!pose) {
-    return;
-  }
-  zoomTarget = Math.min(ZOOM.max, Math.max(ZOOM.min, value));
-  if (gsap) {
-    gsap.to(pose, { zoom: zoomTarget, duration: prefersReducedMotion ? 0 : 0.7, ease: "power3.out", overwrite: "auto" });
-  } else {
-    pose.zoom = zoomTarget;
-  }
-  zoomLevel.textContent = `${Math.round(zoomTarget * 100)}%`;
-  zoomOutButton.disabled = zoomTarget <= ZOOM.min + 0.001;
-  zoomInButton.disabled = zoomTarget >= ZOOM.max - 0.001;
-}
-
-function zoomBy(factor) {
-  zoomTo(zoomTarget * factor);
-}
-
-function toggleZoom() {
-  zoomTo(zoomTarget > 1.15 ? 1 : ZOOM.toggled);
-}
-
-function resetView() {
-  zoomTo(1);
-  stackScene?.resetView();
-}
-
-function bindZoomControls() {
-  if (!stackScene) {
-    zoomControls.hidden = true;
-    return;
-  }
-
-  zoomInButton.addEventListener("click", () => zoomBy(ZOOM.step));
-  zoomOutButton.addEventListener("click", () => zoomBy(1 / ZOOM.step));
-  zoomControls.querySelector('[data-zoom="reset"]').addEventListener("click", resetView);
-
-  window.addEventListener("keydown", (event) => {
-    const isTyping = event.target instanceof HTMLElement && event.target.closest("input, textarea, [contenteditable]");
-    if (isTyping || event.ctrlKey || event.metaKey || !zoomControls.classList.contains("is-visible")) {
-      return;
-    }
-    if (event.key === "+" || event.key === "=") {
-      zoomBy(ZOOM.step);
-    } else if (event.key === "-" || event.key === "_") {
-      zoomBy(1 / ZOOM.step);
-    } else if (event.key === "0") {
-      resetView();
-    }
-  });
-
-  // The controls show only while the stack is on screen; the class changes only on a real change.
-  let isShown = false;
-  const watch = () => {
-    const shouldShow = pose.shown > 0.85;
-    if (shouldShow !== isShown) {
-      isShown = shouldShow;
-      zoomControls.classList.toggle("is-visible", shouldShow);
-    }
-  };
-  if (gsap) {
-    gsap.ticker.add(watch);
-  } else {
-    setInterval(watch, 250);
-  }
 }
 
 /* Parallax: layers of the page move at different speeds as you scroll up and down. */
