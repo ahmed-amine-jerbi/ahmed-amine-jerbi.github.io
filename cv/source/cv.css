@@ -112,7 +112,13 @@ a {
   font-size: 8.9pt;
 }
 
-.headline + .contact {
+/* The internship the CV is for, read before anything else. */
+.goal {
+  margin-top: 2pt;
+  color: var(--accent);
+}
+
+.goal + .contact {
   margin-top: 5.5pt;
 }
 
@@ -181,9 +187,12 @@ ul.points {
   list-style: none;
 }
 
+/* Hanging indent with an in-flow dash. Do not position the items: Chrome paints positioned
+   boxes last, so their text landed after the Skills section in the PDF and an ATS reading the
+   text in order lost which bullet belonged to which project. */
 ul.points li {
-  position: relative;
   padding-left: 10pt;
+  text-indent: -10pt;
 }
 
 ul.points li + li {
@@ -192,8 +201,9 @@ ul.points li + li {
 
 ul.points li::before {
   content: "–";
-  position: absolute;
-  left: 0;
+  display: inline-block;
+  width: 10pt;
+  text-indent: 0;
   color: var(--mark);
 }
 
