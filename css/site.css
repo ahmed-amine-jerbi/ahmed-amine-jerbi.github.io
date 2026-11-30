@@ -491,7 +491,8 @@ main {
   flex-direction: column;
   justify-content: center;
   min-height: calc(100svh - 4rem);
-  padding: var(--space-8) var(--pad-x) var(--space-9);
+  /* The bottom padding keeps the text clear of the facts row, whose entries can run to two lines. */
+  padding: var(--space-8) var(--pad-x) calc(var(--space-9) + var(--space-7));
 }
 
 .hero__text {
@@ -653,6 +654,12 @@ body.can-drag .hero__hint-pointer {
   font-variation-settings: "wdth" 118;
   line-height: 1.25;
   transition: color 250ms var(--ease-out);
+}
+
+.layers__more {
+  margin: var(--space-4) 0 0;
+  color: var(--ink-soft);
+  font-size: var(--step--1);
 }
 
 .layer__tools {
