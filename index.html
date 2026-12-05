@@ -32,7 +32,19 @@
   <a class="skip-link" href="#main">Skip to content</a>
   <div class="font-warmup" aria-hidden="true"><span>Aa1</span><span>Aa1</span><span>Aa1</span><span>Aa1</span><span>Aa1</span><span>Aa1</span><span>Aa1</span></div>
 
-  <div class="backdrop" aria-hidden="true"><div class="backdrop__grid"></div></div>
+  <div class="backdrop" aria-hidden="true"><div class="backdrop__grid">
+    <div class="backdrop__tracers">
+      <i class="tracer tracer--h tracer--sea" style="--line: 2; --dur: 24s; --delay: -6s"></i>
+      <i class="tracer tracer--h tracer--saffron" style="--line: 5; --dur: 19s; --delay: -14s"></i>
+      <i class="tracer tracer--h tracer--sea" style="--line: 8; --dur: 27s; --delay: -2s"></i>
+      <i class="tracer tracer--h tracer--sea" style="--line: 11; --dur: 22s; --delay: -17s"></i>
+      <i class="tracer tracer--h tracer--saffron" style="--line: 14; --dur: 26s; --delay: -9s"></i>
+      <i class="tracer tracer--v tracer--sea" style="--line: 4; --dur: 21s; --delay: -11s"></i>
+      <i class="tracer tracer--v tracer--saffron" style="--line: 8; --dur: 28s; --delay: -4s"></i>
+      <i class="tracer tracer--v tracer--sea" style="--line: 12; --dur: 23s; --delay: -19s"></i>
+    </div>
+    <div class="backdrop__spot"></div>
+  </div></div>
   <canvas class="stack-canvas" aria-hidden="true"></canvas>
   <div class="scroll-progress" aria-hidden="true"></div>
   <p class="stack-tooltip" aria-hidden="true"></p>
@@ -59,8 +71,9 @@
         </h1>
         <p class="hero__lede">
           Final-year Business Information Systems student at ESEN, Université de la Manouba.
-          In my university and personal projects I build full-stack web apps: React interfaces,
-          .NET APIs, SQL databases, and Python services for the data and AI parts.
+          In my university and personal projects I build full-stack web apps (React interfaces,
+          .NET APIs, SQL databases, and Python services for the data and AI parts) and interactive
+          3D software, programmed in Lua and modelled in Blender.
         </p>
         <div class="hero__actions">
           <a class="button" href="cv/Ahmed-Amine-Jerbi-CV-EN.pdf" target="_blank" rel="noopener"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download CV</a>
@@ -73,10 +86,6 @@
         <div><dt>Looking for</dt><dd>A 4–6 month PFE internship in software development</dd></div>
         <div><dt>Where</dt><dd>On-site in Tunis, abroad or remote</dd></div>
       </dl>
-      <p class="hero__hint" aria-hidden="true">
-        <span class="hero__hint-pointer">Drag the stack to turn it, click a layer to explore it</span>
-        <span class="hero__hint-scroll">Scroll to take it apart</span>
-      </p>
     </section>
 
     <section class="stack" id="stack" aria-labelledby="stack-title" data-drag-stack>
@@ -109,25 +118,57 @@
             <li class="layer" data-layer="3">
               <button class="layer__button" type="button">
                 <span class="layer__name">Intelligence</span>
-                <span class="layer__tools">Python, pandas, scikit-learn: forecasts and claim scoring</span>
+                <span class="layer__tools">Python services for price forecasts and claim scoring</span>
               </button>
             </li>
             <li class="layer" data-layer="4">
               <button class="layer__button" type="button">
                 <span class="layer__name">Delivery</span>
-                <span class="layer__tools">Git, Docker, GitHub Actions, xUnit, pytest, Vitest</span>
+                <span class="layer__tools">Git, Docker, GitHub Actions (CI/CD)</span>
               </button>
             </li>
           </ol>
-          <p class="layers__more">Also Lua. Tools: VS Code, Visual Studio, Claude Code, Blender.</p>
+          <p class="layers__more">Also Kotlin and Lua. Tools: Visual Studio, Blender.</p>
         </div>
       </div>
     </section>
 
     <div class="ticker" aria-hidden="true">
-      <div class="ticker__row"><ul class="ticker__track"><li class="ticker__item">React</li><li class="ticker__item">TypeScript</li><li class="ticker__item">JavaScript</li><li class="ticker__item">C#</li><li class="ticker__item">ASP.NET Core</li><li class="ticker__item">PostgreSQL</li><li class="ticker__item">Python</li><li class="ticker__item">Docker</li><li class="ticker__item">SignalR</li><li class="ticker__item">Lua</li><li class="ticker__item">Blender</li><li class="ticker__item">VS Code</li></ul><ul class="ticker__track"><li class="ticker__item">React</li><li class="ticker__item">TypeScript</li><li class="ticker__item">JavaScript</li><li class="ticker__item">C#</li><li class="ticker__item">ASP.NET Core</li><li class="ticker__item">PostgreSQL</li><li class="ticker__item">Python</li><li class="ticker__item">Docker</li><li class="ticker__item">SignalR</li><li class="ticker__item">Lua</li><li class="ticker__item">Blender</li><li class="ticker__item">VS Code</li></ul></div>
-      <div class="ticker__row ticker__row--reverse"><ul class="ticker__track"><li class="ticker__item">MySQL</li><li class="ticker__item">Oracle</li><li class="ticker__item">PHP</li><li class="ticker__item">Entity Framework Core</li><li class="ticker__item">FastAPI</li><li class="ticker__item">scikit-learn</li><li class="ticker__item">Windows Forms</li><li class="ticker__item">REST APIs</li><li class="ticker__item">GitHub Actions</li><li class="ticker__item">BPMN</li><li class="ticker__item">Bootstrap</li><li class="ticker__item">Visual Studio</li><li class="ticker__item">Claude Code</li></ul><ul class="ticker__track"><li class="ticker__item">MySQL</li><li class="ticker__item">Oracle</li><li class="ticker__item">PHP</li><li class="ticker__item">Entity Framework Core</li><li class="ticker__item">FastAPI</li><li class="ticker__item">scikit-learn</li><li class="ticker__item">Windows Forms</li><li class="ticker__item">REST APIs</li><li class="ticker__item">GitHub Actions</li><li class="ticker__item">BPMN</li><li class="ticker__item">Bootstrap</li><li class="ticker__item">Visual Studio</li><li class="ticker__item">Claude Code</li></ul></div>
+      <div class="ticker__row"><ul class="ticker__track"><li class="ticker__item">React</li><li class="ticker__item">TypeScript</li><li class="ticker__item">JavaScript</li><li class="ticker__item">C#</li><li class="ticker__item">ASP.NET Core</li><li class="ticker__item">PostgreSQL</li><li class="ticker__item">Python</li><li class="ticker__item">Docker</li><li class="ticker__item">SignalR</li><li class="ticker__item">Lua</li><li class="ticker__item">Kotlin</li><li class="ticker__item">Blender</li><li class="ticker__item">VS Code</li></ul><ul class="ticker__track"><li class="ticker__item">React</li><li class="ticker__item">TypeScript</li><li class="ticker__item">JavaScript</li><li class="ticker__item">C#</li><li class="ticker__item">ASP.NET Core</li><li class="ticker__item">PostgreSQL</li><li class="ticker__item">Python</li><li class="ticker__item">Docker</li><li class="ticker__item">SignalR</li><li class="ticker__item">Lua</li><li class="ticker__item">Kotlin</li><li class="ticker__item">Blender</li><li class="ticker__item">VS Code</li></ul></div>
+      <div class="ticker__row ticker__row--reverse"><ul class="ticker__track"><li class="ticker__item">MySQL</li><li class="ticker__item">Oracle</li><li class="ticker__item">PHP</li><li class="ticker__item">Entity Framework Core</li><li class="ticker__item">FastAPI</li><li class="ticker__item">SQL</li><li class="ticker__item">Windows Forms</li><li class="ticker__item">REST APIs</li><li class="ticker__item">GitHub Actions</li><li class="ticker__item">BPMN</li><li class="ticker__item">Bootstrap</li><li class="ticker__item">Visual Studio</li></ul><ul class="ticker__track"><li class="ticker__item">MySQL</li><li class="ticker__item">Oracle</li><li class="ticker__item">PHP</li><li class="ticker__item">Entity Framework Core</li><li class="ticker__item">FastAPI</li><li class="ticker__item">SQL</li><li class="ticker__item">Windows Forms</li><li class="ticker__item">REST APIs</li><li class="ticker__item">GitHub Actions</li><li class="ticker__item">BPMN</li><li class="ticker__item">Bootstrap</li><li class="ticker__item">Visual Studio</li></ul></div>
     </div>
+
+    <section class="skills" id="skills" aria-labelledby="skills-title">
+      <header class="section-head">
+        <h2 class="section-title" id="skills-title" data-split>Skills</h2>
+        <p class="section-intro" data-reveal>
+          I enjoy solving problems and building in small, tested steps. I am organized, methodical and
+          comfortable working with others, and I explain technical choices in plain words.
+        </p>
+      </header>
+      <div class="skills__grid" data-reveal-group>
+        <div class="skills__group panel">
+          <h3 class="skills__name">Programming</h3>
+          <ul class="chips"><li>C#</li><li>Kotlin</li><li>TypeScript</li><li>JavaScript</li><li>Python</li><li>PHP</li><li>SQL</li><li>Lua</li></ul>
+        </div>
+        <div class="skills__group panel">
+          <h3 class="skills__name">Front-end</h3>
+          <ul class="chips"><li>React</li><li>Tailwind CSS</li><li>Bootstrap</li><li>HTML</li><li>CSS</li></ul>
+        </div>
+        <div class="skills__group panel">
+          <h3 class="skills__name">Back-end</h3>
+          <ul class="chips"><li>ASP.NET Core</li><li>Entity Framework Core</li><li>FastAPI</li><li>REST APIs</li><li>JWT</li></ul>
+        </div>
+        <div class="skills__group panel">
+          <h3 class="skills__name">Data</h3>
+          <ul class="chips"><li>PostgreSQL</li><li>Oracle (SQL, PL/SQL)</li><li>MySQL</li></ul>
+        </div>
+        <div class="skills__group panel">
+          <h3 class="skills__name">DevOps and tools</h3>
+          <ul class="chips"><li>Docker</li><li>GitHub Actions (CI/CD)</li><li>Git</li><li>Unit testing</li><li>Visual Studio</li><li>Blender</li></ul>
+        </div>
+      </div>
+    </section>
 
     <section class="work" id="work" aria-labelledby="work-title">
       <header class="section-head">
@@ -295,11 +336,15 @@
         <div class="languages panel" data-reveal>
           <h3 class="languages__title">Languages</h3>
           <dl class="languages__list">
-            <div><dt>Arabic</dt><dd>Native</dd></div>
-            <div><dt>English</dt><dd>C1</dd></div>
-            <div><dt>French</dt><dd>B2</dd></div>
-            <div><dt>German</dt><dd>A2</dd></div>
+            <div><dt>English</dt></div>
+            <div><dt>French</dt></div>
+            <div><dt>German</dt></div>
           </dl>
+        </div>
+
+        <div class="interests panel" data-reveal>
+          <h3 class="languages__title">Interests</h3>
+          <ul class="chips"><li>3D Animating</li><li>Game Design &amp; Development</li></ul>
         </div>
       </div>
     </section>

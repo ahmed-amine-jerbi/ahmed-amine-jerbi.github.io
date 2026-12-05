@@ -1,6 +1,6 @@
 /* Tunis at night: graphite, whitewash for text and hairlines, Sidi Bou Said door blue for
    structure, ochre for the one thing in focus. Surfaces are flat panels with hairline borders on a
-   fine drafting grid; nothing glows or blurs. The 3D stack reads --sea and --saffron from here. */
+   fine drafting grid; nothing blurs, and the only light is a faint one that follows the cursor. The 3D stack reads --sea and --saffron from here. */
 :root {
   color-scheme: dark;
 
@@ -151,7 +151,6 @@ a {
 .is-loading .hero__lede,
 .is-loading .hero__actions,
 .is-loading .hero__facts,
-.is-loading .hero__hint,
 .is-loading .stack-canvas {
   visibility: hidden;
 }
@@ -177,6 +176,80 @@ a {
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
   mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
   will-change: transform;
+}
+
+/* Always on: thin tracers run along the grid lines. They are children of the grid, so they drift
+   with it, and they only animate transform (compositor, no repaint). The grid's edge mask fades them. */
+
+.backdrop__tracers {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.tracer {
+  --tracer-color: 94, 149, 214;
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0.55;
+  will-change: transform;
+  animation: var(--dur) linear var(--delay) infinite;
+}
+
+.tracer--saffron {
+  --tracer-color: 223, 160, 63;
+}
+
+.tracer--h {
+  top: calc(var(--line) * 96px);
+  width: 120px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(var(--tracer-color), 0.85));
+  animation-name: tracer-across;
+}
+
+.tracer--v {
+  left: calc(var(--line) * 96px);
+  width: 1px;
+  height: 120px;
+  background: linear-gradient(180deg, transparent, rgba(var(--tracer-color), 0.85));
+  animation-name: tracer-down;
+}
+
+@keyframes tracer-across {
+  from { transform: translate3d(-140px, 0, 0); }
+  to { transform: translate3d(100vw, 0, 0); }
+}
+
+@keyframes tracer-down {
+  from { transform: translate3d(0, -140px, 0); }
+  to { transform: translate3d(0, 180vh, 0); }
+}
+
+/* Cursor spotlight on the grid (main.js moves it): the same grid, brighter, inside a soft circle. */
+
+.backdrop__spot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 640px;
+  height: 640px;
+  opacity: 0;
+  background-image:
+    radial-gradient(circle at center, rgba(223, 160, 63, 0.05), transparent 70%),
+    linear-gradient(rgba(232, 226, 214, 0.2) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(232, 226, 214, 0.2) 1px, transparent 1px);
+  background-size: auto, 96px 96px, 96px 96px;
+  background-position: 0 0, var(--bx, 0) var(--by, 0), var(--bx, 0) var(--by, 0);
+  -webkit-mask-image: radial-gradient(circle at center, #000 0%, transparent 68%);
+  mask-image: radial-gradient(circle at center, #000 0%, transparent 68%);
+  transition: opacity 400ms var(--ease-out);
+  will-change: transform;
+}
+
+.backdrop__spot.is-on {
+  opacity: 1;
 }
 
 .stack-canvas {
@@ -271,6 +344,36 @@ main {
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--panel);
+}
+
+/* Cursor spotlight on cards: a faint warm light plus a lit hairline, both centred on the pointer
+   (--mx / --my are set by main.js while the card is hovered). */
+.panel::before,
+.panel::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 250ms var(--ease-out);
+}
+
+.panel::before {
+  background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), rgba(223, 160, 63, 0.07), transparent 70%);
+}
+
+.panel::after {
+  padding: 1px;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgba(223, 160, 63, 0.6), transparent 70%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+.panel:hover::before,
+.panel:hover::after {
+  opacity: 1;
 }
 
 .eyebrow,
@@ -370,7 +473,7 @@ main {
   line-height: 1;
   text-decoration: none;
   white-space: nowrap;
-  transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), color 150ms var(--ease-out), transform 150ms var(--ease-out);
+  transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), color 150ms var(--ease-out);
 }
 
 .button:hover {
@@ -378,8 +481,9 @@ main {
   border-color: var(--saffron-hover);
 }
 
+/* Pressed = shaded from above. Not a nudge: GSAP owns the button's transform and translate for the magnetic pull. */
 .button:active {
-  transform: translateY(1px);
+  box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.22);
 }
 
 .button--ghost {
@@ -565,27 +669,6 @@ main {
   margin-top: 0.2rem;
   font-size: var(--step--1);
   font-weight: 600;
-}
-
-.hero__hint {
-  position: absolute;
-  right: var(--pad-x);
-  bottom: var(--space-7);
-  display: grid;
-  justify-items: end;
-  gap: 0.2rem;
-  color: var(--ink-faint);
-  font-family: var(--mono);
-  font-size: var(--step--2);
-  text-align: right;
-}
-
-.hero__hint-pointer {
-  display: none;
-}
-
-body.can-drag .hero__hint-pointer {
-  display: inline;
 }
 
 .local-time {
@@ -1171,8 +1254,45 @@ body.can-drag .hero__hint-pointer {
   gap: var(--space-5);
 }
 
+/* Skills: the CV's five groups, three cards on the first row and two wider ones under them. */
+
+.skills {
+  position: relative;
+  padding: var(--space-9) var(--pad-x) 0;
+}
+
+.skills__grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--space-5);
+}
+
+.skills__group {
+  grid-column: span 2;
+  padding: var(--space-5) var(--space-6) var(--space-6);
+}
+
+.skills__group:nth-child(n + 4) {
+  grid-column: span 3;
+}
+
+.skills__name {
+  font-family: var(--mono);
+  font-size: var(--step--1);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--sea);
+}
+
+.skills__group .chips,
+.interests .chips {
+  margin: var(--space-4) 0 0;
+}
+
 .certificate,
-.languages {
+.languages,
+.interests {
   padding: var(--space-5) var(--space-6);
 }
 
@@ -1217,7 +1337,7 @@ body.can-drag .hero__hint-pointer {
 
 .languages__list {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-3);
 }
 
@@ -1227,11 +1347,6 @@ body.can-drag .hero__hint-pointer {
 }
 
 .languages__list dt {
-  color: var(--ink-soft);
-  font-size: var(--step--1);
-}
-
-.languages__list dd {
   font-family: var(--mono);
   font-size: var(--step-1);
   font-weight: 500;
@@ -1318,6 +1433,15 @@ body.can-drag .hero__hint-pointer {
     order: -1;
   }
 
+  .skills__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .skills__group,
+  .skills__group:nth-child(n + 4) {
+    grid-column: auto;
+  }
+
   .hero__facts {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -1340,10 +1464,6 @@ body.can-drag .hero__hint-pointer {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: var(--space-4);
     margin-top: var(--space-7);
-  }
-
-  .hero__hint {
-    display: none;
   }
 
   .stack__pin {
@@ -1384,7 +1504,7 @@ body.can-drag .hero__hint-pointer {
   }
 
   .languages__list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .shared-db {
@@ -1427,11 +1547,6 @@ body.can-drag .hero__hint-pointer {
 
   .layer {
     opacity: 1;
-  }
-
-  .hero__hint-scroll,
-  body.can-drag .hero__hint-pointer {
-    display: none;
   }
 
   .timeline {
