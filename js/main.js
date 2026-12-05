@@ -31,6 +31,8 @@ trackHeaderBorder();
 markCurrentNavLink();
 bindLayerList();
 bindAnchorLinks();
+bindCvMenus();
+bindLanguageSwitch();
 showTunisTime();
 
 if (!stackScene) {
@@ -70,6 +72,130 @@ async function startWhenReady() {
   root.classList.remove("is-loading");
   stackScene?.start();
   playIntro();
+}
+
+/* CV menus (<details>): one open at a time, closed by Escape, by a click outside, after a choice and
+   once the page scrolls (the hero text fades on scroll, and a menu inside it would fade with it).
+   Closing plays .is-closing (site.css) first: <details> itself would hide the list at once. */
+
+const CV_MENU_SCROLL_CLOSE = 40;
+
+function bindCvMenus() {
+  const menus = [...document.querySelectorAll(".cv-menu")];
+  let openedAt = 0;
+
+  const close = (menu) => {
+    if (!menu.open || menu.classList.contains("is-closing")) {
+      return;
+    }
+    if (prefersReducedMotion) {
+      menu.open = false;
+      return;
+    }
+    const list = menu.querySelector(".cv-menu__list");
+    const finish = (event) => {
+      // The items run their own animations; only the list's own one ends the close.
+      if (event.target !== list || !menu.classList.contains("is-closing")) {
+        return;
+      }
+      list.removeEventListener("animationend", finish);
+      menu.classList.remove("is-closing");
+      menu.open = false;
+    };
+    list.addEventListener("animationend", finish);
+    menu.classList.add("is-closing");
+    // In a background tab the animation may never end; close anyway.
+    setTimeout(() => finish({ target: list }), 400);
+  };
+  const closeAll = (except) => {
+    for (const menu of menus) {
+      if (menu !== except) {
+        close(menu);
+      }
+    }
+  };
+
+  for (const menu of menus) {
+    menu.querySelector("summary").addEventListener("click", (event) => {
+      if (menu.open) {
+        event.preventDefault();
+        close(menu);
+      }
+    });
+    menu.addEventListener("toggle", () => {
+      if (menu.open) {
+        openedAt = window.scrollY;
+        closeAll(menu);
+      }
+    });
+    menu.addEventListener("click", (event) => {
+      if (event.target.closest(".cv-menu__list a")) {
+        close(menu);
+      }
+    });
+    menu.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && menu.open) {
+        close(menu);
+        menu.querySelector("summary").focus();
+      }
+    });
+  }
+  document.addEventListener("pointerdown", (event) => {
+    if (!event.target.closest(".cv-menu")) {
+      closeAll(null);
+    }
+  });
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (Math.abs(window.scrollY - openedAt) > CV_MENU_SCROLL_CLOSE) {
+        closeAll(null);
+      }
+    },
+    { passive: true },
+  );
+}
+
+/* The header switch remembers the visitor's choice, so the device-language redirect in index.html
+   stops overriding it, and keeps the section in the address. Before leaving, the highlight slides to
+   the chosen language and the page fades (site.css), so the change reads as one movement. */
+
+const LANGUAGE_SWITCH_MS = 300;
+
+function bindLanguageSwitch() {
+  const switcher = document.querySelector(".lang-switch");
+  if (!switcher) {
+    return;
+  }
+  const current = switcher.dataset.current;
+
+  for (const link of switcher.querySelectorAll("[data-lang]")) {
+    link.addEventListener("click", (event) => {
+      try {
+        localStorage.setItem("lang", link.dataset.lang);
+      } catch {
+        // Storage blocked (private mode): the switch still navigates, it just isn't remembered.
+      }
+      link.hash = location.hash;
+      // Reduced motion, or a click meant for a new tab or window: go straight away.
+      const opensElsewhere = event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0;
+      if (prefersReducedMotion || opensElsewhere) {
+        return;
+      }
+      event.preventDefault();
+      switcher.dataset.current = link.dataset.lang;
+      root.classList.add("is-switching-language");
+      setTimeout(() => location.assign(link.href), LANGUAGE_SWITCH_MS);
+    });
+  }
+
+  // The Back button can restore this page from memory exactly as it was left: faded, switch moved.
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) {
+      root.classList.remove("is-switching-language");
+      switcher.dataset.current = current;
+    }
+  });
 }
 
 function showTunisTime() {
@@ -660,7 +786,7 @@ function addMagneticButtons() {
     button.addEventListener("pointerleave", () => {
       cancelAnimationFrame(target.frame);
       target.frame = 0;
-      gsap.to(button, { x: 0, y: 0, duration: 0.8, ease: "elastic.out(1, 0.4)", overwrite: "auto" });
+      gsap.to(button, { x: 0, y: 0, duration: 0.7, ease: "elastic.out(1, 0.55)", overwrite: "auto" });
     });
   }
 }
@@ -668,7 +794,8 @@ function addMagneticButtons() {
 /* A light follows the cursor: the drafting grid brightens under it, and a hovered card lights up around it. */
 
 const SPOT_HALF = 320;
-const CARD_TILT_DEG = 3.5;
+// A card leans at most this far, less on big cards: the same angle swings a wide card's edges further.
+const CARD_TILT = { maxDeg: 3.5, fullAt: 480 };
 
 function addCursorSpotlight() {
   const grid = document.querySelector(".backdrop__grid");
@@ -677,14 +804,19 @@ function addCursorSpotlight() {
     return;
   }
 
-  gsap.set(".panel", { transformPerspective: 1100 });
-  const pointer = { x: 0, y: 0, card: null, tilted: null, frame: 0, seen: false };
+  root.classList.add("has-spotlight");
+  const pointer = { x: 0, y: 0, card: null, tilted: null, frame: 0, seen: false, recheck: false };
 
   const settleCard = (card) => {
     gsap.to(card, { rotateX: 0, rotateY: 0, duration: 0.8, ease: "power3.out", overwrite: "auto" });
   };
   const update = () => {
     pointer.frame = 0;
+    if (pointer.recheck) {
+      // After a scroll a different card may be under the still pointer; no pointermove says so.
+      pointer.recheck = false;
+      pointer.card = document.elementFromPoint(pointer.x, pointer.y)?.closest(".panel") ?? null;
+    }
     // The grid drifts with scroll, so find where the pointer is in the grid's own coordinates.
     const gridRect = grid.getBoundingClientRect();
     const gx = pointer.x - gridRect.left;
@@ -704,9 +836,11 @@ function addCursorSpotlight() {
       const down = (pointer.y - cardRect.top) / cardRect.height;
       card.style.setProperty("--mx", `${pointer.x - cardRect.left}px`);
       card.style.setProperty("--my", `${pointer.y - cardRect.top}px`);
+      const maxDeg = CARD_TILT.maxDeg * Math.min(1, CARD_TILT.fullAt / Math.max(cardRect.width, cardRect.height));
       gsap.to(card, {
-        rotateX: (0.5 - down) * 2 * CARD_TILT_DEG,
-        rotateY: (across - 0.5) * 2 * CARD_TILT_DEG,
+        rotateX: (0.5 - down) * 2 * maxDeg,
+        rotateY: (across - 0.5) * 2 * maxDeg,
+        transformPerspective: 1100,
         duration: 0.5,
         ease: "power3.out",
         overwrite: "auto",
@@ -731,10 +865,20 @@ function addCursorSpotlight() {
     { passive: true },
   );
   // Scrolling moves the grid and the cards under a still pointer.
-  window.addEventListener("scroll", () => pointer.seen && schedule(), { passive: true });
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (pointer.seen) {
+        pointer.recheck = true;
+        schedule();
+      }
+    },
+    { passive: true },
+  );
   document.addEventListener("mouseleave", () => {
     spot.classList.remove("is-on");
     pointer.card = null;
+    pointer.seen = false;
     schedule();
   });
 }

@@ -192,7 +192,7 @@ a {
   position: absolute;
   top: 0;
   left: 0;
-  opacity: 0.55;
+  opacity: 0.7;
   will-change: transform;
   animation: var(--dur) linear var(--delay) infinite;
 }
@@ -203,7 +203,7 @@ a {
 
 .tracer--h {
   top: calc(var(--line) * 96px);
-  width: 120px;
+  width: 160px;
   height: 1px;
   background: linear-gradient(90deg, transparent, rgba(var(--tracer-color), 0.85));
   animation-name: tracer-across;
@@ -212,18 +212,38 @@ a {
 .tracer--v {
   left: calc(var(--line) * 96px);
   width: 1px;
-  height: 120px;
+  height: 160px;
   background: linear-gradient(180deg, transparent, rgba(var(--tracer-color), 0.85));
   animation-name: tracer-down;
 }
 
+/* A bright head, so a tracer reads as a signal travelling, not a stray line under the text. */
+.tracer::after {
+  content: "";
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgb(var(--tracer-color));
+}
+
+.tracer--h::after {
+  top: -1px;
+  right: -1px;
+}
+
+.tracer--v::after {
+  bottom: -1px;
+  left: -1px;
+}
+
 @keyframes tracer-across {
-  from { transform: translate3d(-140px, 0, 0); }
+  from { transform: translate3d(-180px, 0, 0); }
   to { transform: translate3d(100vw, 0, 0); }
 }
 
 @keyframes tracer-down {
-  from { transform: translate3d(0, -140px, 0); }
+  from { transform: translate3d(0, -180px, 0); }
   to { transform: translate3d(0, 180vh, 0); }
 }
 
@@ -371,8 +391,10 @@ main {
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
 
-.panel:hover::before,
-.panel:hover::after {
+/* Only while main.js runs the spotlight (fine pointer, motion allowed); otherwise a tap on a phone
+   would leave a light stuck in the middle of the card. */
+.has-spotlight .panel:hover::before,
+.has-spotlight .panel:hover::after {
   opacity: 1;
 }
 
@@ -500,6 +522,201 @@ main {
 .button--small {
   height: 2.25rem;
   padding: 0 0.9rem;
+}
+
+/* CV menu: one button, the English and French PDFs under it. <details> opens it without JavaScript;
+   main.js closes it on Escape, on a click outside, after a choice and on scroll, and plays the
+   closing animation (.is-closing) before the browser hides the list. */
+
+.cv-menu {
+  position: relative;
+  display: inline-block;
+}
+
+.cv-menu > summary {
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+}
+
+.cv-menu > summary::-webkit-details-marker {
+  display: none;
+}
+
+.cv-menu__chevron {
+  width: 0.85rem;
+  height: 0.85rem;
+  margin-left: -0.15rem;
+  transition: transform 200ms var(--ease-out);
+}
+
+.cv-menu[open]:not(.is-closing) .cv-menu__chevron {
+  transform: rotate(180deg);
+}
+
+.cv-menu__list {
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  left: 0;
+  z-index: 30;
+  min-width: 100%;
+  width: max-content;
+  padding: 0.25rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-s);
+  background: var(--panel-raised);
+  transform-origin: top left;
+  animation: cv-menu-in 200ms var(--ease-out);
+}
+
+.cv-menu__list li {
+  animation: cv-menu-item-in 240ms var(--ease-out) both;
+}
+
+.cv-menu__list li:nth-child(2) {
+  animation-delay: 50ms;
+}
+
+.cv-menu.is-closing .cv-menu__list {
+  animation: cv-menu-out 150ms ease-in forwards;
+}
+
+.cv-menu.is-closing .cv-menu__list li {
+  animation: none;
+}
+
+/* GSAP's intro, scroll fade and reveals turn these into stacking contexts: without this the hero facts
+   and anything after the contact links would paint over an open menu. */
+.hero__text,
+.contact__links {
+  position: relative;
+  z-index: 5;
+}
+
+.cv-menu--end .cv-menu__list {
+  left: auto;
+  right: 0;
+  transform-origin: top right;
+}
+
+.cv-menu__list a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+  padding: 0.6rem 0.75rem;
+  border-radius: 4px;
+  color: var(--ink);
+  font-size: var(--step--1);
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 150ms var(--ease-out);
+}
+
+.cv-menu__list a:hover,
+.cv-menu__list a:focus-visible {
+  background: rgba(232, 226, 214, 0.08);
+}
+
+.cv-menu__list span {
+  color: var(--ink-faint);
+  font-family: var(--mono);
+  font-size: var(--step--2);
+  font-weight: 400;
+}
+
+@keyframes cv-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.96);
+  }
+}
+
+@keyframes cv-menu-item-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes cv-menu-out {
+  to {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.97);
+  }
+}
+
+/* Language switch: EN on the left, FR on the right, a highlight behind the current one
+   (data-current). main.js slides the highlight across, fades the page and then opens the other page. */
+
+.lang-switch {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  font-family: var(--mono);
+  font-size: var(--step--2);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+.lang-switch::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 2px;
+  width: calc(50% - 2px);
+  border-radius: 4px;
+  background: rgba(232, 226, 214, 0.1);
+  transition: transform 280ms var(--ease-out);
+}
+
+.lang-switch[data-current="fr"]::before {
+  transform: translateX(100%);
+}
+
+.lang-switch__item {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.5rem;
+  color: var(--ink-faint);
+  text-decoration: none;
+  transition: color 200ms var(--ease-out);
+}
+
+.flag {
+  flex-shrink: 0;
+  width: 1.1rem;
+  height: 0.74rem;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgba(232, 226, 214, 0.14);
+  opacity: 0.5;
+  transition: opacity 200ms var(--ease-out);
+}
+
+.lang-switch[data-current="en"] .lang-switch__item:first-child,
+.lang-switch[data-current="fr"] .lang-switch__item:last-child,
+a.lang-switch__item:hover {
+  color: var(--ink);
+}
+
+.lang-switch[data-current="en"] .lang-switch__item:first-child .flag,
+.lang-switch[data-current="fr"] .lang-switch__item:last-child .flag,
+a.lang-switch__item:hover .flag {
+  opacity: 1;
+}
+
+/* While the page changes language, everything but the header fades, so the switch is the last thing
+   moving. */
+.is-switching-language :is(main, .site-footer, .backdrop, .stack-canvas) {
+  opacity: 0;
+  transition: opacity 220ms ease-in;
 }
 
 .icon {
@@ -824,6 +1041,90 @@ main {
 .ticker__row--reverse .ticker__item::after {
   color: var(--sea);
   -webkit-text-stroke: 0;
+}
+
+/* Profile: the CV's skills table, one row per group, each skill with its logo (sprite built by
+   tools/build-skill-icons.mjs). Logos rest in the ink colour and take their brand colour on hover
+   (--brand, set per skill in index.html: Simple Icons' hex for each brand, used as is, except Lua,
+   .NET and Visual Studio, whose dark colours are lightened just enough to reach 3:1 on the panel).
+   SQL, REST APIs and Unit testing have no brand and use --sea. */
+
+.sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.profile {
+  position: relative;
+  padding: var(--space-9) var(--pad-x) 0;
+}
+
+.skills {
+  padding: var(--space-2) var(--space-6);
+}
+
+.skills__row {
+  display: grid;
+  grid-template-columns: 13rem minmax(0, 1fr);
+  gap: var(--space-5);
+  align-items: start;
+  padding: var(--space-5) 0;
+}
+
+.skills__row + .skills__row {
+  border-top: 1px solid var(--line);
+}
+
+.skills__name {
+  color: var(--sea);
+  font-family: var(--mono);
+  font-size: var(--step--1);
+  font-weight: 500;
+  line-height: 2rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.skill-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.skill {
+  /* White areas of a logo are cut-outs and take the panel colour (tools/build-skill-icons.mjs). */
+  --skill-knockout: var(--panel);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 2rem;
+  padding: 0 var(--space-3) 0 0.6rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  font-size: var(--step--1);
+  line-height: 1;
+  transition: border-color 150ms var(--ease-out);
+}
+
+.skill__icon {
+  flex-shrink: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+  color: var(--ink-soft);
+  fill: currentColor;
+  transition: color 150ms var(--ease-out);
+}
+
+@media (hover: hover) {
+  .skill:hover {
+    border-color: var(--ink-soft);
+  }
+
+  .skill:hover .skill__icon {
+    color: var(--brand);
+  }
 }
 
 /* Projects */
@@ -1254,38 +1555,6 @@ main {
   gap: var(--space-5);
 }
 
-/* Skills: the CV's five groups, three cards on the first row and two wider ones under them. */
-
-.skills {
-  position: relative;
-  padding: var(--space-9) var(--pad-x) 0;
-}
-
-.skills__grid {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: var(--space-5);
-}
-
-.skills__group {
-  grid-column: span 2;
-  padding: var(--space-5) var(--space-6) var(--space-6);
-}
-
-.skills__group:nth-child(n + 4) {
-  grid-column: span 3;
-}
-
-.skills__name {
-  font-family: var(--mono);
-  font-size: var(--step--1);
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--sea);
-}
-
-.skills__group .chips,
 .interests .chips {
   margin: var(--space-4) 0 0;
 }
@@ -1329,7 +1598,8 @@ main {
   line-height: 1;
 }
 
-.languages__title {
+.languages__title,
+.interests__title {
   margin-bottom: var(--space-3);
   font-size: var(--step-1);
   font-weight: 600;
@@ -1433,13 +1703,9 @@ main {
     order: -1;
   }
 
-  .skills__grid {
+  .skills__row {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .skills__group,
-  .skills__group:nth-child(n + 4) {
-    grid-column: auto;
+    gap: var(--space-3);
   }
 
   .hero__facts {
@@ -1449,6 +1715,33 @@ main {
 
 @media (max-width: 760px) {
   .site-header__nav {
+    display: none;
+  }
+
+  /* Name, language switch and CV button share a 360 px row. */
+  .site-header {
+    gap: var(--space-2);
+  }
+
+  .site-header__name {
+    font-size: 0.95rem;
+  }
+
+  .lang-switch__item {
+    padding: 0.35rem 0.3rem;
+  }
+
+  /* Flags only; the EN / FR codes stay for screen readers. */
+  .lang-switch__code {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .site-header .cv-menu__chevron {
     display: none;
   }
 
@@ -1535,6 +1828,19 @@ main {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .backdrop__tracers {
+    display: none;
+  }
+
+  .cv-menu__list,
+  .cv-menu__list li {
+    animation: none;
+  }
+
+  .lang-switch::before {
+    transition: none;
+  }
+
   .stack {
     height: auto;
   }
