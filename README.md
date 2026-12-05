@@ -7,6 +7,8 @@ Live at https://ahmed-amine-jerbi.github.io/
 
 ![Scrolling from the intro into the 3D layer stack and the skills](docs/media/site-preview.webp)
 
+https://github.com/user-attachments/assets/8179cc05-c9c2-47ac-8cdd-17d45cca1128
+
 ## What's in the repo
 
 It's a static site: `index.html` and `css/site.css`, no framework. The parts worth knowing about:
