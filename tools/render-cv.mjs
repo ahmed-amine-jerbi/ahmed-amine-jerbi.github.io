@@ -12,8 +12,8 @@ import path from "node:path";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const versions = [
-  { source: "cv/source/cv-en.html", output: "cv/Ahmed-Amine-Jerbi-CV-EN.pdf" },
-  { source: "cv/source/cv-fr.html", output: "cv/Ahmed-Amine-Jerbi-CV-FR.pdf" },
+  { source: "cv/source/cv-en.html", output: "cv/Ahmed-Jerbi-CV-EN.pdf" },
+  { source: "cv/source/cv-fr.html", output: "cv/Ahmed-Jerbi-CV-FR.pdf" },
 ];
 
 const browser = await chromium.launch({ channel: "msedge" });
