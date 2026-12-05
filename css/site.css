@@ -41,6 +41,9 @@
   --gutter: clamp(1rem, 5vw, 4.5rem);
   --content: 1240px;
   --pad-x: max(var(--gutter), calc((100% - var(--content)) / 2));
+  /* Nested rounded shapes are concentric: outer radius = inner radius + the gap between them,
+     so both curves stay parallel (see the cv-menu list, the language switch and .shot__bar). */
+  --radius-xs: 4px;
   --radius-s: 6px;
   --radius: 10px;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -559,11 +562,13 @@ main {
   top: calc(100% + 0.4rem);
   left: 0;
   z-index: 30;
+  --menu-pad: 0.25rem;
   min-width: 100%;
   width: max-content;
-  padding: 0.25rem;
+  padding: var(--menu-pad);
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius-s);
+  /* Concentric with the options inside it: their radius + the padding around them. */
+  border-radius: calc(var(--radius-xs) + var(--menu-pad));
   background: var(--panel-raised);
   transform-origin: top left;
   animation: cv-menu-in 200ms var(--ease-out);
@@ -605,7 +610,7 @@ main {
   justify-content: space-between;
   gap: var(--space-5);
   padding: 0.6rem 0.75rem;
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   color: var(--ink);
   font-size: var(--step--1);
   font-weight: 600;
@@ -650,10 +655,11 @@ main {
    (data-current). main.js slides the highlight across, fades the page and then opens the other page. */
 
 .lang-switch {
+  --switch-pad: 2px;
   position: relative;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  padding: 2px;
+  padding: var(--switch-pad);
   border: 1px solid var(--line);
   border-radius: var(--radius-s);
   font-family: var(--mono);
@@ -665,11 +671,12 @@ main {
 .lang-switch::before {
   content: "";
   position: absolute;
-  top: 2px;
-  bottom: 2px;
-  left: 2px;
-  width: calc(50% - 2px);
-  border-radius: 4px;
+  top: var(--switch-pad);
+  bottom: var(--switch-pad);
+  left: var(--switch-pad);
+  width: calc(50% - var(--switch-pad));
+  /* Concentric with the switch: its radius minus the padding between them. */
+  border-radius: calc(var(--radius-s) - var(--switch-pad));
   background: rgba(232, 226, 214, 0.1);
   transition: transform 280ms var(--ease-out);
 }
@@ -1246,7 +1253,7 @@ a.lang-switch__item:hover .flag {
    made the GPU compile a new shader the first time it scrolled into view (a 150 ms freeze). */
 .shot {
   border: 1px solid var(--line-strong);
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   background: var(--panel);
 }
 
@@ -1269,6 +1276,9 @@ a.lang-switch__item:hover .flag {
   gap: 6px;
   padding: 9px 12px;
   border-bottom: 1px solid var(--line);
+  /* Its top corners sit 1px (the frame's border) inside the frame: frame radius - 1px. A background
+     radius, not a clip, so it costs nothing on the moving layer. */
+  border-radius: calc(var(--radius-xs) - 1px) calc(var(--radius-xs) - 1px) 0 0;
   background: var(--panel-raised);
 }
 
