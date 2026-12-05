@@ -50,11 +50,11 @@ html {
 
 body {
   margin: 0;
-  padding: 37.1pt 16mm 0;
+  padding: 24pt 15mm 0;
   color: var(--ink);
   font-family: "Source Serif 4", Georgia, serif;
-  font-size: 9.9pt;
-  line-height: 13.29pt; /* fixed, so every font size shares one line pitch */
+  font-size: 9.6pt;
+  line-height: 12.7pt; /* fixed, so every font size shares one line pitch */
   text-wrap: pretty;
 }
 
@@ -84,7 +84,7 @@ a {
 /* Header */
 
 .header {
-  padding-bottom: 6.75pt;
+  padding-bottom: 5.5pt;
   border-bottom: 0.75pt solid var(--mark);
 }
 
@@ -125,7 +125,7 @@ a {
 /* Sections */
 
 section {
-  margin-top: 10pt;
+  margin-top: 7pt;
 }
 
 .header + section {
@@ -142,7 +142,7 @@ h2 {
 }
 
 .entry + .entry {
-  margin-top: 6.25pt;
+  margin-top: 5pt;
 }
 
 .entry__head {
@@ -205,6 +205,19 @@ ul.points li::before {
   width: 10pt;
   text-indent: 0;
   color: var(--mark);
+}
+
+/* Short dash items on one row (hobbies) */
+
+ul.points--inline {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 18pt;
+  margin-top: 0;
+}
+
+ul.points--inline li + li {
+  margin-top: 0;
 }
 
 /* Skills and languages */

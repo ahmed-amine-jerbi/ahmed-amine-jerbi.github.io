@@ -2,15 +2,15 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Ahmed Amine Jerbi - CV</title>
+  <title>Ahmed Amine Jerbi - CV - Full-Stack Software Development Intern</title>
   <meta name="author" content="Ahmed Amine Jerbi">
   <link rel="stylesheet" href="cv.css">
 </head>
 <body>
   <header class="header">
     <h1 class="name">Ahmed Amine Jerbi</h1>
-    <p class="headline">Full-stack developer (React, .NET, Python) and Business Information Systems student at ESEN</p>
-    <p class="goal"><strong>Seeking a 4–6 month PFE internship</strong> in software development<br>On-site in Tunis, abroad or remote</p>
+    <p class="headline">Full-Stack Software Development Intern</p>
+    <p class="goal"><strong>Seeking a 4–6 month end-of-studies internship (PFE)</strong> in software development<br>On-site in Tunis, abroad or remote</p>
     <ul class="contact">
       <li>Tunis, Tunisia</li>
       <li><a href="tel:+21625541819">+216 25 541 819</a></li>
@@ -25,7 +25,7 @@
 
   <section>
     <h2>Profile</h2>
-    <p>Final-year Business Information Systems student who has built <span class="nowrap">full-stack</span> web applications in university and personal projects with React, TypeScript, C# (ASP.NET Core), Python and SQL, from a BPMN or UML model of the process to a tested application with a REST API and a database.</p>
+    <p>Third-year Business Information Systems student at ESEN (Université de la Manouba), with a baccalaureate in Computer Science (with honours). My university and personal projects cover a market-data web app, an <span class="nowrap">e-commerce</span> returns platform and a school management platform. I enjoy solving problems and building in small, tested steps. I am organized, methodical and comfortable working with others, and I explain technical choices in plain words.</p>
   </section>
 
   <section>
@@ -51,40 +51,37 @@
 
     <div class="entry">
       <div class="entry__head">
-        <h3><strong>Marketlens</strong>: <span class="role">live prices and forecasts for currencies, crypto and stocks</span></h3>
-        <span class="when">Nov 2026</span>
+        <h3><strong>Marketlens</strong>, <span class="role">market prices and forecasts</span></h3>
       </div>
-      <p class="meta">React, TypeScript, ASP.NET Core, PostgreSQL, Python — <a href="https://github.com/ahmed-amine-jerbi/marketlens">github.com/ahmed-amine-jerbi/marketlens</a></p>
+      <p class="meta">React, TypeScript, ASP.NET Core, PostgreSQL, Python | <a href="https://github.com/ahmed-amine-jerbi/marketlens">github.com/ahmed-amine-jerbi/marketlens</a></p>
       <ul class="points">
-        <li>Built a web app that tracks 161 currencies, 31 cryptocurrencies and 50 US stocks and ETFs, with crypto prices updating live every second through SignalR.</li>
-        <li>Wrote the Python forecasting service that gives each chart a 7-day price range and its past hit rate.</li>
-        <li>Packaged the three services to start with one Docker command; currencies and crypto run without API&nbsp;keys. GitHub Actions lints, type-checks and tests each service on every push.</li>
+        <li>Built a web app that tracks 161 currencies, 31 cryptocurrencies and 50 US stocks and ETFs. Crypto prices update every second through SignalR.</li>
+        <li>Wrote the Python forecasting service. Each chart gets a 7-day price range and a record of how often past ranges were right.</li>
+        <li>Set up the three services to start with one Docker command. GitHub Actions lints, type-checks and tests each of them on every push.</li>
       </ul>
     </div>
 
     <div class="entry">
       <div class="entry__head">
-        <h3><strong>ReturnFlow</strong>: <span class="role">returns and claims management for online shops</span></h3>
-        <span class="when">Oct – Nov 2026</span>
+        <h3><strong>ReturnFlow</strong>, <span class="role">returns and claims for online shops</span></h3>
       </div>
-      <p class="meta">React, ASP.NET Core, PostgreSQL, JWT, Python, scikit-learn — <a href="https://github.com/ahmed-amine-jerbi/returnflow">github.com/ahmed-amine-jerbi/returnflow</a></p>
+      <p class="meta">React, ASP.NET Core, PostgreSQL, JWT, Python, scikit-learn | <a href="https://github.com/ahmed-amine-jerbi/returnflow">github.com/ahmed-amine-jerbi/returnflow</a></p>
       <ul class="points">
-        <li>Wrote a unit-tested C# policy that approves a claim, rejects it or passes it to an agent, based on the category and risk score from a Python model. The model never decides on its own.</li>
-        <li>Routed only unclear, risky or large claims to agents, plus a random 5% spot-check and every claim filed while the AI service is down. Customers can always ask for a human review.</li>
-        <li>Modelled the process in BPMN with the same rules as the code, and built a manager dashboard with the automation rate, AI vs human decisions and time to decision per day and week.</li>
+        <li>Wrote a unit-tested C# policy that approves a claim, rejects it or sends it to an agent, using the category and risk score from a Python model. The model never decides alone.</li>
+        <li>Only unclear, risky or large claims reach an agent, along with a random 5% spot-check and every claim filed while the AI service is down. Customers can always ask for a human review.</li>
+        <li>Modelled the process in BPMN with the same rules as the code. Built a manager dashboard showing the automation rate, AI vs human decisions and time to decision.</li>
       </ul>
     </div>
 
     <div class="entry">
       <div class="entry__head">
-        <h3><strong>E-Student</strong>: <span class="role">classroom management platform</span></h3>
-        <span class="when">Mar – Apr 2026</span>
+        <h3><strong>E-Student</strong>, <span class="role">classroom management platform</span></h3>
       </div>
-      <p class="meta">End-of-year project (PFA), ESEN — PHP, MySQL, C# — <a href="https://github.com/ahmed-amine-jerbi/E-Student-Platform">github.com/ahmed-amine-jerbi/E-Student-Platform</a></p>
+      <p class="meta">End-of-year project (PFA), ESEN | PHP, MySQL, C# | <a href="https://github.com/ahmed-amine-jerbi/E-Student-Platform">github.com/ahmed-amine-jerbi/E-Student-Platform</a></p>
       <ul class="points">
         <li>Built a school platform where teachers post homework, take attendance and enter grades, and students check their courses and timetable.</li>
-        <li>Designed the 18-table MySQL database. Passwords are hashed, and user input only reaches the database through prepared statements.</li>
-        <li>Later rewrote it as a <a href="https://github.com/ahmed-amine-jerbi/E-Student-.NET-Project">C# desktop app</a> (Windows Forms) that uses the same database and accounts.</li>
+        <li>Designed the 18-table MySQL database. Passwords are hashed, and user input reaches the database only through prepared statements.</li>
+        <li>Later rewrote it as a <a href="https://github.com/ahmed-amine-jerbi/E-Student-.NET-Project">C# desktop app</a> (Windows Forms) on the same database and accounts.</li>
       </ul>
     </div>
   </section>
@@ -102,15 +99,21 @@
   <section>
     <h2>Skills and Languages</h2>
     <dl class="skills">
-      <dt>Programming</dt><dd>C#, TypeScript, JavaScript, Python, PHP, SQL, Lua</dd>
+      <dt>Programming</dt><dd>C#, Kotlin, TypeScript, JavaScript, Python, PHP, SQL, Lua</dd>
       <dt>Front-end</dt><dd>React, Tailwind CSS, Bootstrap, HTML, CSS</dd>
-      <dt>Back-end</dt><dd>ASP.NET Core, Entity Framework Core, FastAPI</dd>
-      <dt>Data</dt><dd>PostgreSQL, Oracle (SQL, PL/SQL), MySQL, pandas, scikit-learn</dd>
-      <dt>Testing, DevOps</dt><dd>xUnit, pytest, Vitest, Docker, GitHub Actions (CI/CD), Git</dd>
-      <dt>Modelling</dt><dd>BPMN, UML</dd>
-      <dt>Tools</dt><dd>VS Code, Visual Studio, Claude Code, Blender</dd>
-      <dt>Languages</dt><dd>Arabic (native), English (C1), French (B2), German (A2)</dd>
+      <dt>Back-end</dt><dd>ASP.NET Core, Entity Framework Core, FastAPI, REST APIs, JWT</dd>
+      <dt>Data</dt><dd>PostgreSQL, Oracle (SQL, PL/SQL), MySQL</dd>
+      <dt>DevOps and tools</dt><dd>Docker, GitHub Actions (CI/CD), Git, unit testing, Visual Studio, Blender</dd>
+      <dt>Languages</dt><dd>English, French, German</dd>
     </dl>
+  </section>
+
+  <section>
+    <h2>Interests</h2>
+    <ul class="points points--inline">
+      <li>3D Animating</li>
+      <li>Game Design &amp; Development</li>
+    </ul>
   </section>
 </body>
 </html>

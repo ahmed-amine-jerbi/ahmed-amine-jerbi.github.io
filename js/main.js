@@ -357,8 +357,7 @@ function playIntro() {
     .from(".hero__line .char", { yPercent: 110, duration: 1.05, stagger: 0.028, ease: "power4.out" }, 0.08)
     .from([".hero__lede", ".hero__actions"], { y: 18, autoAlpha: 0, duration: 0.8, stagger: 0.08 }, 0.55)
     .from(".hero__facts", { autoAlpha: 0, duration: 0.6 }, 0.8)
-    .from(".hero__facts > div", { y: 14, autoAlpha: 0, duration: 0.6, stagger: 0.07 }, 0.8)
-    .from(".hero__hint", { autoAlpha: 0, duration: 0.6 }, 1.1);
+    .from(".hero__facts > div", { y: 14, autoAlpha: 0, duration: 0.6, stagger: 0.07 }, 0.8);
 }
 
 /* Scroll story for the 3D stack, all scrubbed with the scroll:
@@ -457,7 +456,7 @@ function addParallax() {
 
   const heroScroll = { trigger: ".hero", start: "top top", end: "bottom top", scrub: true };
   gsap.to(".hero__text", { yPercent: -16, autoAlpha: 0.1, ease: "none", scrollTrigger: heroScroll });
-  gsap.to(".hero__facts, .hero__hint", { y: -60, autoAlpha: 0, ease: "none", scrollTrigger: { ...heroScroll, end: "40% top" } });
+  gsap.to(".hero__facts",{ y: -60, autoAlpha: 0, ease: "none", scrollTrigger: { ...heroScroll, end: "40% top" } });
   [-6, 3, 9].forEach((shift, index) => {
     gsap.to(`.hero__line:nth-child(${index + 1})`, { xPercent: shift, ease: "none", scrollTrigger: heroScroll });
   });
@@ -616,6 +615,9 @@ function addPointerEffects() {
     });
   }
 
+  addMagneticButtons();
+  addCursorSpotlight();
+
   gsap.set(".hero__title", { x: 0.01, y: 0.01 });
   const heroX = gsap.quickTo(".hero__title", "x", { duration: 1, ease: "power3.out" });
   const heroY = gsap.quickTo(".hero__title", "y", { duration: 1, ease: "power3.out" });
@@ -630,6 +632,111 @@ function addPointerEffects() {
     },
     { passive: true },
   );
+}
+
+/* The CV, LinkedIn and GitHub buttons lean toward the cursor while it is over them, then spring back. */
+
+const MAGNET = { pullX: 0.25, pullY: 0.35, maxX: 12, maxY: 7 };
+
+function addMagneticButtons() {
+  for (const button of document.querySelectorAll(".button:not(.button--small)")) {
+    const target = { x: 0, y: 0, frame: 0 };
+
+    const lean = () => {
+      target.frame = 0;
+      gsap.to(button, { x: target.x, y: target.y, duration: 0.4, ease: "power3.out", overwrite: "auto" });
+    };
+
+    button.addEventListener("pointermove", (event) => {
+      // The rect includes the current pull, so take it back out to find the resting centre.
+      const rect = button.getBoundingClientRect();
+      const centreX = rect.left + rect.width / 2 - gsap.getProperty(button, "x");
+      const centreY = rect.top + rect.height / 2 - gsap.getProperty(button, "y");
+      target.x = gsap.utils.clamp(-MAGNET.maxX, MAGNET.maxX, (event.clientX - centreX) * MAGNET.pullX);
+      target.y = gsap.utils.clamp(-MAGNET.maxY, MAGNET.maxY, (event.clientY - centreY) * MAGNET.pullY);
+      target.frame ||= requestAnimationFrame(lean);
+    });
+
+    button.addEventListener("pointerleave", () => {
+      cancelAnimationFrame(target.frame);
+      target.frame = 0;
+      gsap.to(button, { x: 0, y: 0, duration: 0.8, ease: "elastic.out(1, 0.4)", overwrite: "auto" });
+    });
+  }
+}
+
+/* A light follows the cursor: the drafting grid brightens under it, and a hovered card lights up around it. */
+
+const SPOT_HALF = 320;
+const CARD_TILT_DEG = 3.5;
+
+function addCursorSpotlight() {
+  const grid = document.querySelector(".backdrop__grid");
+  const spot = document.querySelector(".backdrop__spot");
+  if (!grid || !spot) {
+    return;
+  }
+
+  gsap.set(".panel", { transformPerspective: 1100 });
+  const pointer = { x: 0, y: 0, card: null, tilted: null, frame: 0, seen: false };
+
+  const settleCard = (card) => {
+    gsap.to(card, { rotateX: 0, rotateY: 0, duration: 0.8, ease: "power3.out", overwrite: "auto" });
+  };
+  const update = () => {
+    pointer.frame = 0;
+    // The grid drifts with scroll, so find where the pointer is in the grid's own coordinates.
+    const gridRect = grid.getBoundingClientRect();
+    const gx = pointer.x - gridRect.left;
+    const gy = pointer.y - gridRect.top;
+    spot.style.transform = `translate3d(${gx - SPOT_HALF}px, ${gy - SPOT_HALF}px, 0)`;
+    spot.style.setProperty("--bx", `${SPOT_HALF - gx}px`);
+    spot.style.setProperty("--by", `${SPOT_HALF - gy}px`);
+
+    if (pointer.tilted && pointer.tilted !== pointer.card) {
+      settleCard(pointer.tilted);
+      pointer.tilted = null;
+    }
+    if (pointer.card) {
+      const card = pointer.card;
+      const cardRect = card.getBoundingClientRect();
+      const across = (pointer.x - cardRect.left) / cardRect.width;
+      const down = (pointer.y - cardRect.top) / cardRect.height;
+      card.style.setProperty("--mx", `${pointer.x - cardRect.left}px`);
+      card.style.setProperty("--my", `${pointer.y - cardRect.top}px`);
+      gsap.to(card, {
+        rotateX: (0.5 - down) * 2 * CARD_TILT_DEG,
+        rotateY: (across - 0.5) * 2 * CARD_TILT_DEG,
+        duration: 0.5,
+        ease: "power3.out",
+        overwrite: "auto",
+      });
+      pointer.tilted = card;
+    }
+  };
+  const schedule = () => {
+    pointer.frame ||= requestAnimationFrame(update);
+  };
+
+  window.addEventListener(
+    "pointermove",
+    (event) => {
+      pointer.x = event.clientX;
+      pointer.y = event.clientY;
+      pointer.card = event.target.closest?.(".panel") ?? null;
+      pointer.seen = true;
+      spot.classList.add("is-on");
+      schedule();
+    },
+    { passive: true },
+  );
+  // Scrolling moves the grid and the cards under a still pointer.
+  window.addEventListener("scroll", () => pointer.seen && schedule(), { passive: true });
+  document.addEventListener("mouseleave", () => {
+    spot.classList.remove("is-on");
+    pointer.card = null;
+    schedule();
+  });
 }
 
 /* Smaller moments that explain the content as it arrives. */
