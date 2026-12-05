@@ -6,7 +6,8 @@
     "build": "esbuild js/main.js --bundle --format=iife --minify --target=es2020 --legal-comments=eof --outfile=js/site.bundle.js",
     "cv": "node tools/render-cv.mjs",
     "icons": "node tools/build-skill-icons.mjs",
-    "fr": "node tools/build-fr.mjs"
+    "fr": "node tools/stamp-assets.mjs && node tools/build-fr.mjs",
+    "release": "npm run build && npm run fr"
   },
   "devDependencies": {
     "devicon": "^2.18.0",

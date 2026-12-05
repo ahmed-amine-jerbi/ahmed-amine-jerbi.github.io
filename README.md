@@ -20,6 +20,7 @@ Live at https://ahmed-amine-jerbi.github.io/
 | `cv/source/fonts/` | Source Serif 4 (Regular, Italic, SemiBold), static instances from Fontsource, SIL Open Font License (`OFL.txt`). |
 | `tools/render-cv.mjs` | Turns the CV sources into the PDFs. |
 | `tools/build-fr.mjs`, `tools/i18n/fr.mjs` | Build `fr.html`: `fr.mjs` holds every English phrase of the page with its French. |
+| `tools/stamp-assets.mjs` | Adds a content hash to the CSS and JS addresses in `index.html` (`css/site.css?v=…`), so a returning visitor never gets new HTML with a cached old stylesheet. `npm run fr` runs it first. |
 | `tools/build-skill-icons.mjs` | Builds the sprite inlined at the top of `index.html` (`npm run icons`): the skill logos, from [Devicon](https://devicon.dev) (MIT; the logos are their owners' trademarks), and the two flags of the language switch, drawn in the script. |
 
 ## Run it locally
@@ -37,6 +38,16 @@ After changing anything in `js/`, rebuild the bundle the page loads:
 npm install
 npm run build
 ```
+
+Before every push, run the whole build:
+
+```sh
+npm run release
+```
+
+It rebuilds the bundle, stamps the CSS and JS addresses with a hash of their content, then rebuilds
+`fr.html`. GitHub Pages lets browsers reuse a file for 10 minutes; without the new hash, a returning
+visitor could get the new page with the old `site.css` and see it unstyled until a hard refresh.
 
 ## English and French
 
