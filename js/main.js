@@ -597,12 +597,12 @@ function addParallax() {
     );
   }
 
-  // The front Marketlens screenshot lies back and stands up as it arrives.
-  const frame = document.querySelector("[data-frame]");
-  if (frame) {
+  // Each front screenshot lies back and stands up as it arrives, turned toward the page's middle.
+  for (const frame of document.querySelectorAll("[data-frame]")) {
+    const rotateY = frame.closest(".shots--mirror") ? 12 : -12;
     gsap.fromTo(
       frame,
-      { rotateX: 24, rotateY: -12, scale: 0.88, transformPerspective: 1400 },
+      { rotateX: 24, rotateY, scale: 0.88, transformPerspective: 1400 },
       { rotateX: 0, rotateY: 0, scale: 1, ease: "none", scrollTrigger: { trigger: frame, start: "top bottom", end: "center 60%", scrub: 0.6 } },
     );
   }
@@ -704,6 +704,36 @@ function addReveals() {
   }
 }
 
+/** Tilts a pair of screenshots toward the pointer while it is over them. */
+function addTilt(shots) {
+  gsap.set(shots, { transformPerspective: 1200 });
+  // One tween per frame at most, whatever the pointer event rate.
+  const tilt = { x: 0, y: 0, frame: 0 };
+  const applyTilt = () => {
+    tilt.frame = 0;
+    gsap.to(shots, { rotateX: tilt.x, rotateY: tilt.y, duration: 0.6, ease: "power3.out", overwrite: "auto" });
+  };
+  const requestTilt = (x, y) => {
+    tilt.x = x;
+    tilt.y = y;
+    tilt.frame ||= requestAnimationFrame(applyTilt);
+  };
+  let bounds = null;
+  shots.addEventListener("pointerenter", () => {
+    bounds = shots.getBoundingClientRect();
+  });
+  shots.addEventListener("pointermove", (event) => {
+    bounds ??= shots.getBoundingClientRect();
+    const x = (event.clientX - bounds.left) / bounds.width;
+    const y = (event.clientY - bounds.top) / bounds.height;
+    requestTilt((0.5 - y) * 6, (x - 0.5) * 8);
+  });
+  shots.addEventListener("pointerleave", () => {
+    bounds = null;
+    requestTilt(0, 0);
+  });
+}
+
 /* Pointer: the screenshots tilt toward the cursor and the hero name follows it a little. */
 
 function addPointerEffects() {
@@ -711,34 +741,8 @@ function addPointerEffects() {
     return;
   }
 
-  const shots = document.querySelector(".shots");
-  if (shots) {
-    gsap.set(shots, { transformPerspective: 1200 });
-    // One tween per frame at most, whatever the pointer event rate.
-    const tilt = { x: 0, y: 0, frame: 0 };
-    const applyTilt = () => {
-      tilt.frame = 0;
-      gsap.to(shots, { rotateX: tilt.x, rotateY: tilt.y, duration: 0.6, ease: "power3.out", overwrite: "auto" });
-    };
-    const requestTilt = (x, y) => {
-      tilt.x = x;
-      tilt.y = y;
-      tilt.frame ||= requestAnimationFrame(applyTilt);
-    };
-    let bounds = null;
-    shots.addEventListener("pointerenter", () => {
-      bounds = shots.getBoundingClientRect();
-    });
-    shots.addEventListener("pointermove", (event) => {
-      bounds ??= shots.getBoundingClientRect();
-      const x = (event.clientX - bounds.left) / bounds.width;
-      const y = (event.clientY - bounds.top) / bounds.height;
-      requestTilt((0.5 - y) * 6, (x - 0.5) * 8);
-    });
-    shots.addEventListener("pointerleave", () => {
-      bounds = null;
-      requestTilt(0, 0);
-    });
+  for (const shots of document.querySelectorAll(".shots")) {
+    addTilt(shots);
   }
 
   addMagneticButtons();

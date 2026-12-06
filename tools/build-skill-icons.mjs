@@ -16,6 +16,7 @@ const devicon = path.join(root, "node_modules/devicon/icons");
 // id used in index.html (#skill-<id>) -> Devicon file. "plain" (one colour by design) where it exists.
 const LOGOS = {
   csharp: "csharp/csharp-plain.svg",
+  java: "java/java-plain.svg",
   kotlin: "kotlin/kotlin-plain.svg",
   typescript: "typescript/typescript-plain.svg",
   javascript: "javascript/javascript-plain.svg",
@@ -29,6 +30,8 @@ const LOGOS = {
   css3: "css3/css3-plain.svg",
   dotnetcore: "dotnetcore/dotnetcore-plain.svg",
   efcore: "entityframeworkcore/entityframeworkcore-plain.svg",
+  spring: "spring/spring-original.svg",
+  hibernate: "hibernate/hibernate-plain.svg",
   fastapi: "fastapi/fastapi-plain.svg",
   jwt: "jwt/jwt-plain.svg",
   postgresql: "postgresql/postgresql-plain.svg",
@@ -43,11 +46,13 @@ const LOGOS = {
 
 // Skills with no logo of their own, drawn in the site's line-icon style (24 grid, 2px stroke). Oracle
 // has one, but Devicon only ships the ORACLE wordmark, unreadable at 20px: this is its ring symbol.
+// Devicon has no Jakarta EE logo: a page served from a server, drawn as a window with </>.
 const LINE = 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
 const DRAWN = {
   oracle: `<symbol id="skill-oracle" viewBox="0 0 24 24"><rect x="2" y="6.5" width="20" height="11" rx="5.5" fill="none" stroke="currentColor" stroke-width="3"/></symbol>`,
   sql: `<symbol id="skill-sql" viewBox="0 0 24 24"><g ${LINE}><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></g></symbol>`,
   rest: `<symbol id="skill-rest" viewBox="0 0 24 24"><g ${LINE}><path d="M4 8h14M14 4l4 4-4 4"/><path d="M20 16H6M10 12l-4 4 4 4"/></g></symbol>`,
+  jakartaee: `<symbol id="skill-jakartaee" viewBox="0 0 24 24"><g ${LINE}><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M10 12.5l-2 2 2 2M14 12.5l2 2-2 2"/></g></symbol>`,
   testing: `<symbol id="skill-testing" viewBox="0 0 24 24"><g ${LINE}><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m8 12 3 3 5-6"/></g></symbol>`,
 };
 

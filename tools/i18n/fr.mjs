@@ -9,10 +9,10 @@ export const FR = [
   ["<title>Ahmed Amine Jerbi | Business Information Systems student</title>", "<title>Ahmed Amine Jerbi | Étudiant en informatique de gestion</title>"],
   ['<meta property="og:title" content="Ahmed Amine Jerbi | Business Information Systems student">', '<meta property="og:title" content="Ahmed Amine Jerbi | Étudiant en informatique de gestion">'],
   [
-    'content="Ahmed Amine Jerbi, final-year Business Information Systems student at ESEN (Université de la Manouba), building full-stack web apps in university and personal projects with React, .NET, SQL and Python."',
-    'content="Ahmed Amine Jerbi, étudiant en dernière année de Licence en Informatique de Gestion à l’ESEN (Université de la Manouba), qui développe des applications web full-stack avec React, .NET, SQL et Python dans ses projets universitaires et personnels."',
+    'content="Ahmed Amine Jerbi, final-year Business Information Systems student at ESEN (Université de la Manouba), building full-stack web apps in university and personal projects with React, .NET, Java, SQL and Python."',
+    'content="Ahmed Amine Jerbi, étudiant en dernière année de Licence en Informatique de Gestion à l’ESEN (Université de la Manouba), qui développe des applications web full-stack avec React, .NET, Java, SQL et Python dans ses projets universitaires et personnels."',
   ],
-  ['content="Full-stack web projects with React, .NET, SQL and Python."', 'content="Projets web full-stack avec React, .NET, SQL et Python."'],
+  ['content="Full-stack web projects with React, .NET, Java, SQL and Python."', 'content="Projets web full-stack avec React, .NET, Java, SQL et Python."'],
 
   // Header
   ['<a class="skip-link" href="#main">Skip to content</a>', '<a class="skip-link" href="#main">Aller au contenu</a>'],
@@ -32,8 +32,8 @@ export const FR = [
   // Hero
   ['<p class="eyebrow hero__eyebrow">Business Information Systems, ESEN</p>', '<p class="eyebrow hero__eyebrow">Informatique de gestion, ESEN</p>'],
   [
-    "Final-year Business Information Systems student at ESEN, Université de la Manouba. In my university and personal projects I build full-stack web apps (React interfaces, .NET APIs, SQL databases, and Python services for the data and AI parts) and interactive 3D software, programmed in Lua and modelled in Blender.",
-    "Étudiant en dernière année de Licence en Informatique de Gestion à l’ESEN, Université de la Manouba. Dans mes projets universitaires et personnels, je développe des applications web full-stack (interfaces React, API .NET, bases de données SQL et services Python pour les données et l’IA) et des logiciels 3D interactifs, programmés en Lua et modélisés dans Blender.",
+    "Final-year Business Information Systems student at ESEN, Université de la Manouba. In my university and personal projects I build full-stack web apps (React interfaces, .NET and Java back ends, SQL databases, and Python services for the data and AI parts) and interactive 3D software, programmed in Lua and modelled in Blender.",
+    "Étudiant en dernière année de Licence en Informatique de Gestion à l’ESEN, Université de la Manouba. Dans mes projets universitaires et personnels, je développe des applications web full-stack (interfaces React, back-ends .NET et Java, bases de données SQL et services Python pour les données et l’IA) et des logiciels 3D interactifs, programmés en Lua et modélisés dans Blender.",
   ],
   ["<dt>Based in</dt>", "<dt>Basé à</dt>"],
   ['<time class="local-time">now</time>', '<time class="local-time">maintenant</time>', 2],
@@ -46,9 +46,9 @@ export const FR = [
     "Business software is built in layers. These are the tools I have used in each one, from the screen a user sees to the server it runs on.",
     "Un logiciel de gestion se construit en couches. Voici les outils que j’ai utilisés dans chacune, de l’écran que voit l’utilisateur jusqu’au serveur qui le fait tourner.",
   ],
-  ["C#, ASP.NET Core, REST APIs, FastAPI, PHP, Windows Forms", "C#, ASP.NET Core, API REST, FastAPI, PHP, Windows Forms"],
+  ["C#, ASP.NET Core, Java, Jakarta EE, Spring Boot, REST APIs, FastAPI, PHP, Windows Forms", "C#, ASP.NET Core, Java, Jakarta EE, Spring Boot, API REST, FastAPI, PHP, Windows Forms"],
   ['<span class="layer__name">Data</span>', '<span class="layer__name">Données</span>'],
-  ["Entity Framework Core, UML and BPMN models", "Entity Framework Core, modèles UML et BPMN"],
+  ["Entity Framework Core, JPA / Hibernate, UML and BPMN models", "Entity Framework Core, JPA / Hibernate, modèles UML et BPMN"],
   ["Python services for price forecasts and claim scoring", "Services Python de prévision des prix et d’évaluation des réclamations"],
   ['<span class="layer__name">Delivery</span>', '<span class="layer__name">Déploiement</span>'],
   ["Also Kotlin and Lua. Tools: Visual Studio, Postman, Blender.", "Aussi Kotlin et Lua. Outils&nbsp;: Visual Studio, Postman, Blender."],
@@ -69,8 +69,37 @@ export const FR = [
   // Projects
   ['data-split>Projects</h2>', "data-split>Projets</h2>"],
   [
-    "Three projects from 2026: one for university, two built on my own time, each planned, coded and tested end to end.",
-    "Trois projets de 2026&nbsp;: un pour l’université, deux réalisés sur mon temps libre, chacun conçu, codé et testé de bout en bout.",
+    "Four projects from 2026: two for university, two built on my own time, each planned, coded and tested end to end.",
+    "Quatre projets de 2026&nbsp;: deux pour l’université, deux réalisés sur mon temps libre, chacun conçu, codé et testé de bout en bout.",
+  ],
+  ["University project (Java EE course), ESEN · Dec 2026", "Projet universitaire (module Développement JEE), ESEN · déc. 2026"],
+  [
+    "Room and equipment booking for a school. Users pick a free slot on the day's planning and add the equipment they need, an administrator approves each request, and a separate service reports how busy every room is.",
+    "Réservation de salles et d’équipements pour une école. L’utilisateur choisit un créneau libre sur le planning du jour et ajoute le matériel dont il a besoin, un administrateur valide chaque demande, et un service séparé calcule l’occupation de chaque salle.",
+  ],
+  [
+    "<dt>Rules</dt><dd>No overlapping bookings; room capacity and equipment stock checked over the whole slot, in one transaction</dd>",
+    "<dt>Règles</dt><dd>Aucune réservation qui se chevauche&nbsp;; capacité de la salle et stock de matériel vérifiés sur tout le créneau, en une seule transaction</dd>",
+  ],
+  [
+    "<dt>Concurrency</dt><dd>Two requests for the same room at the same moment are handled one after the other (row lock)</dd>",
+    "<dt>Concurrence</dt><dd>Deux demandes simultanées sur la même salle sont traitées l’une après l’autre (verrou de ligne)</dd>",
+  ],
+  [
+    "<dt>Two services</dt><dd>A Jakarta EE app on Tomcat takes the bookings; a read-only Spring Boot service computes the reports from the same database</dd>",
+    "<dt>Deux services</dt><dd>Une application Jakarta EE sur Tomcat enregistre les réservations&nbsp;; un service Spring Boot en lecture seule calcule les rapports sur la même base</dd>",
+  ],
+  [
+    "<dt>Security</dt><dd>BCrypt passwords, roles checked by a filter, parameterized JPQL queries, escaped output</dd>",
+    "<dt>Sécurité</dt><dd>Mots de passe BCrypt, rôles vérifiés par un filtre, requêtes JPQL paramétrées, affichage échappé</dd>",
+  ],
+  [
+    'alt="RéservaSalles occupancy report: hours booked, average occupancy and the busiest room, then the occupancy rate of each room."',
+    'alt="Rapport d’occupation de RéservaSalles : heures réservées, taux d’occupation moyen et salle la plus occupée, puis le taux d’occupation de chaque salle."',
+  ],
+  [
+    'alt="RéservaSalles day planning seen by the administrator: one row per room from 8 am to 8 pm, confirmed bookings in blue and a request awaiting approval striped in yellow."',
+    'alt="Planning du jour de RéservaSalles vu par l’administrateur : une ligne par salle de 8 h à 20 h, les réservations confirmées en bleu et une demande en attente de validation hachurée en jaune."',
   ],
   [
     'alt="Marketlens home page: a watchlist with live prices, the day\'s biggest crypto moves and a converter."',
@@ -100,7 +129,7 @@ export const FR = [
     "<dt>Quality</dt><dd>Tests in every part, run by GitHub Actions; 7 written architecture decisions</dd>",
     "<dt>Qualité</dt><dd>Des tests dans chaque partie, lancés par GitHub Actions&nbsp;; 7 décisions d’architecture rédigées</dd>",
   ],
-  [">View on GitHub<svg", ">Voir sur GitHub<svg", 2],
+  [">View on GitHub<svg", ">Voir sur GitHub<svg", 3],
   ["Personal project · Oct – Nov 2026", "Projet personnel · oct. – nov. 2026"],
   [
     "Returns and claims for online shops, with the process modelled in BPMN. An AI service reads each claim and scores its risk, plain business rules decide, and a person can always step in.",
@@ -174,8 +203,6 @@ export const FR = [
   ["<dt>English</dt>", "<dt>Anglais</dt>"],
   ["<dt>French</dt>", "<dt>Français</dt>"],
   ["<dt>German</dt>", "<dt>Allemand</dt>"],
-  ['<h3 class="interests__title">Interests</h3>', '<h3 class="interests__title">Centres d’intérêt</h3>'],
-  ["<li>3D Animating</li><li>Game Design &amp; Development</li>", "<li>Animation 3D</li><li>Game design &amp; développement de jeux</li>"],
 
   // Contact
   ["The quickest way to reach me is email. I'm in Tunis, where it's", "Le plus rapide pour me joindre, c’est l’e-mail. Je suis à Tunis, où il est"],

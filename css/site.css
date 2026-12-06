@@ -1149,7 +1149,8 @@ a.lang-switch__item:hover .flag {
   padding-bottom: var(--space-9);
 }
 
-.project--returnflow {
+.project--returnflow,
+.project--reservasalles {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
 }
 
@@ -1242,7 +1243,7 @@ a.lang-switch__item:hover .flag {
   color: var(--ink-soft);
 }
 
-/* Marketlens: two real screenshots at two depths. */
+/* Marketlens and RéservaSalles: two real screenshots at two depths. */
 
 .shots {
   position: relative;
@@ -1268,6 +1269,16 @@ a.lang-switch__item:hover .flag {
 .shot--front {
   position: relative;
   transform-origin: 50% 100%;
+}
+
+/* Screenshots in the right-hand column: the back one peeks out on the right, away from the text. */
+.shots--mirror {
+  padding: 9% 12% 0 0;
+}
+
+.shots--mirror .shot--back {
+  left: auto;
+  right: 0;
 }
 
 .shot__bar {
@@ -1565,13 +1576,8 @@ a.lang-switch__item:hover .flag {
   gap: var(--space-5);
 }
 
-.interests .chips {
-  margin: var(--space-4) 0 0;
-}
-
 .certificate,
-.languages,
-.interests {
+.languages {
   padding: var(--space-5) var(--space-6);
 }
 
@@ -1608,8 +1614,7 @@ a.lang-switch__item:hover .flag {
   line-height: 1;
 }
 
-.languages__title,
-.interests__title {
+.languages__title {
   margin-bottom: var(--space-3);
   font-size: var(--step-1);
   font-weight: 600;
@@ -1703,13 +1708,15 @@ a.lang-switch__item:hover .flag {
 @media (max-width: 900px) {
   .project,
   .project--returnflow,
+  .project--reservasalles,
   .project--estudent,
   .education {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-6);
   }
 
-  .project--returnflow .flow {
+  .project--returnflow .flow,
+  .project--reservasalles .project__media {
     order: -1;
   }
 
@@ -1800,6 +1807,10 @@ a.lang-switch__item:hover .flag {
 
   .shots {
     padding: 12% 0 0 8%;
+  }
+
+  .shots--mirror {
+    padding: 12% 8% 0 0;
   }
 
   .figures {
