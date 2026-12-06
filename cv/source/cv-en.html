@@ -2,46 +2,33 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Ahmed Jerbi - CV - Full-Stack Software Development Intern</title>
+  <title>Ahmed Jerbi - CV - Full-Stack Developer Intern</title>
   <meta name="author" content="Ahmed Jerbi">
   <link rel="stylesheet" href="cv.css">
 </head>
 <body>
   <header class="header">
     <h1 class="name">Ahmed Jerbi</h1>
-    <p class="headline">Full-Stack Software Development Intern</p>
-    <p class="goal"><strong>Seeking a 4–6 month end-of-studies internship (PFE)</strong> in software development<br>On-site in Tunis, abroad or remote</p>
-    <ul class="contact">
-      <li>Tunis, Tunisia</li>
-      <li><a href="tel:+21625541819">+216 25 541 819</a></li>
-      <li><a href="mailto:ahmedamine.jerbi@esen.tn">ahmedamine.jerbi@esen.tn</a></li>
-    </ul>
-    <ul class="contact">
-      <li><a href="https://www.linkedin.com/in/ahmed-amine-jerbi/">linkedin.com/in/ahmed-amine-jerbi</a></li>
-      <li><a href="https://github.com/ahmed-amine-jerbi">github.com/ahmed-amine-jerbi</a></li>
-      <li><a href="https://ahmed-amine-jerbi.github.io/">ahmed-amine-jerbi.github.io</a></li>
-    </ul>
+    <p class="headline">Full-Stack Developer Intern</p>
+    <p class="goal"><strong>Seeking a 4–6 month end-of-studies internship (PFE)</strong> in software development</p>
+    <p class="goal">On-site in Tunis, abroad or remote</p>
+    <p class="contact">Tunis, Tunisia<span class="sep"> | </span><a href="tel:+21625541819">+216 25 541 819</a><span class="sep"> | </span><a href="mailto:ahmedamine.jerbi@esen.tn">ahmedamine.jerbi@esen.tn</a></p>
+    <p class="contact"><a href="https://www.linkedin.com/in/ahmed-amine-jerbi/">linkedin.com/in/ahmed-amine-jerbi</a><span class="sep"> | </span><a href="https://github.com/ahmed-amine-jerbi">github.com/ahmed-amine-jerbi</a><span class="sep"> | </span><a href="https://ahmed-amine-jerbi.github.io/">ahmed-amine-jerbi.github.io</a></p>
   </header>
 
   <section>
-    <h2>Profile</h2>
-    <p>Third-year Business Information Systems student at ESEN (Université de la Manouba), with a baccalaureate in Computer Science (with honours). My university and personal projects cover a market-data web app, an <span class="nowrap">e-commerce</span> returns platform and a school management platform. I enjoy solving problems and building in small, tested steps. I am organized, methodical and comfortable working with others, and I explain technical choices in plain words.</p>
+    <h2>Summary</h2>
+    <p>Final-year Business Information Systems student at ESEN (Université de la Manouba). I build full-stack web applications, usually with ASP.NET Core or Java on the back end, React on the front end and PostgreSQL. I work in small steps and test each one, and in a team I explain my technical choices in plain words.</p>
   </section>
 
   <section>
     <h2>Education</h2>
     <div class="entry">
-      <div class="entry__head">
-        <h3><strong>Bachelor’s Degree in Business Information Systems</strong></h3>
-        <span class="when">2024 – 2027 (in progress)</span>
-      </div>
-      <p class="where">École Supérieure de l’Économie Numérique (ESEN), Université de la Manouba</p>
+      <h3><strong>Bachelor's Degree in Business Information Systems</strong><span class="sep"> | </span><span class="when">2024 – 2027 (expected)</span></h3>
+      <p class="where">École Supérieure de l'Économie Numérique (ESEN), Université de la Manouba, Tunisia</p>
     </div>
     <div class="entry">
-      <div class="entry__head">
-        <h3><strong>Baccalaureate in Computer Science, with honours</strong></h3>
-        <span class="when">2024</span>
-      </div>
+      <h3><strong>Baccalaureate in Computer Science, with honours</strong><span class="sep"> | </span><span class="when">2024</span></h3>
       <p class="where">Lycée Rue de Russie, Tunis</p>
     </div>
   </section>
@@ -50,38 +37,42 @@
     <h2>Projects</h2>
 
     <div class="entry">
-      <div class="entry__head">
-        <h3><strong>Marketlens</strong>, <span class="role">market prices and forecasts</span></h3>
-      </div>
-      <p class="meta">React, TypeScript, ASP.NET Core, PostgreSQL, Python | <a href="https://github.com/ahmed-amine-jerbi/marketlens">github.com/ahmed-amine-jerbi/marketlens</a></p>
+      <h3><strong>RéservaSalles</strong>, <span class="role">room and equipment booking</span><span class="sep"> | </span><span class="when">Dec 2026</span></h3>
+      <p class="meta">University project, ESEN | Java, Jakarta EE, Spring Boot, PostgreSQL | <a href="https://github.com/ahmed-amine-jerbi/ReservaSalles">github.com/ahmed-amine-jerbi/ReservaSalles</a></p>
       <ul class="points">
-        <li>Built a web app that tracks 161 currencies, 31 cryptocurrencies and 50 US stocks and ETFs. Crypto prices update every second through SignalR.</li>
-        <li>Wrote the Python forecasting service. Each chart gets a 7-day price range and a record of how often past ranges were right.</li>
-        <li>Set up the three services to start with one Docker command. GitHub Actions lints, type-checks and tests each of them on every push.</li>
+        <li>Built a Jakarta EE web app on Tomcat (Servlets, JSP, JPA/Hibernate) for booking rooms and equipment, with an approval step for administrators.</li>
+        <li>Enforced the booking rules (no overlapping slots, room capacity, equipment stock) in a single transaction, with a row lock to serialize concurrent requests for the same room.</li>
+        <li>Added a JAX-RS REST API and a separate read-only Spring Boot service for room occupancy reports.</li>
       </ul>
     </div>
 
     <div class="entry">
-      <div class="entry__head">
-        <h3><strong>ReturnFlow</strong>, <span class="role">returns and claims for online shops</span></h3>
-      </div>
-      <p class="meta">React, ASP.NET Core, PostgreSQL, JWT, Python, scikit-learn | <a href="https://github.com/ahmed-amine-jerbi/returnflow">github.com/ahmed-amine-jerbi/returnflow</a></p>
+      <h3><strong>Marketlens</strong>, <span class="role">market prices and forecasts</span><span class="sep"> | </span><span class="when">Nov 2026</span></h3>
+      <p class="meta">Personal project | React, TypeScript, ASP.NET Core, PostgreSQL, Python | <a href="https://github.com/ahmed-amine-jerbi/marketlens">github.com/ahmed-amine-jerbi/marketlens</a></p>
       <ul class="points">
-        <li>Wrote a unit-tested C# policy that approves a claim, rejects it or sends it to an agent, using the category and risk score from a Python model. The model never decides alone.</li>
-        <li>Only unclear, risky or large claims reach an agent, along with a random 5% spot-check and every claim filed while the AI service is down. Customers can always ask for a human review.</li>
-        <li>Modelled the process in BPMN with the same rules as the code. Built a manager dashboard showing the automation rate, AI vs human decisions and time to decision.</li>
+        <li>Built a web app that tracks 161 currencies, 31 cryptocurrencies and 50 US stocks and ETFs, and pushes crypto prices to every viewer each second over SignalR.</li>
+        <li>Wrote a Python forecasting service that gives each chart a 7-day price range and tracks how often past ranges were right.</li>
+        <li>Containerized the three services with Docker and set up GitHub Actions to test each one on every push.</li>
       </ul>
     </div>
 
     <div class="entry">
-      <div class="entry__head">
-        <h3><strong>E-Student</strong>, <span class="role">classroom management platform</span></h3>
-      </div>
+      <h3><strong>ReturnFlow</strong>, <span class="role">returns and claims for online shops</span><span class="sep"> | </span><span class="when">Oct – Nov 2026</span></h3>
+      <p class="meta">Personal project | React, ASP.NET Core, PostgreSQL, JWT, Python, scikit-learn | <a href="https://github.com/ahmed-amine-jerbi/returnflow">github.com/ahmed-amine-jerbi/returnflow</a></p>
+      <ul class="points">
+        <li>Wrote a unit-tested C# decision policy that approves, rejects or escalates each claim based on the category and risk score from a Python model.</li>
+        <li>Routed only unclear, risky or large claims to support agents and let any customer ask for a human review, so the model never decides a claim alone.</li>
+        <li>Modelled the process in BPMN and built a manager dashboard for automation rate and time to decision.</li>
+      </ul>
+    </div>
+
+    <div class="entry">
+      <h3><strong>E-Student</strong>, <span class="role">classroom management platform</span><span class="sep"> | </span><span class="when">Mar – Apr 2026</span></h3>
       <p class="meta">End-of-year project (PFA), ESEN | PHP, MySQL, C# | <a href="https://github.com/ahmed-amine-jerbi/E-Student-Platform">github.com/ahmed-amine-jerbi/E-Student-Platform</a></p>
       <ul class="points">
-        <li>Built a school platform where teachers post homework, take attendance and enter grades, and students check their courses and timetable.</li>
-        <li>Designed the 18-table MySQL database. Passwords are hashed, and user input reaches the database only through prepared statements.</li>
-        <li>Later rewrote it as a <a href="https://github.com/ahmed-amine-jerbi/E-Student-.NET-Project">C# desktop app</a> (Windows Forms) on the same database and accounts.</li>
+        <li>Built a PHP school platform where teachers post homework, take attendance and enter grades, and students follow their courses and timetable.</li>
+        <li>Designed the 18-table MySQL database, with hashed passwords and prepared statements for every query.</li>
+        <li>Rewrote it as a <a href="https://github.com/ahmed-amine-jerbi/E-Student-.NET-Project">C# desktop app</a> (Windows Forms) on the same database and accounts.</li>
       </ul>
     </div>
   </section>
@@ -89,31 +80,21 @@
   <section>
     <h2>Certifications</h2>
     <div class="entry">
-      <div class="entry__head">
-        <h3 class="cert"><strong>Cybersecurity Fundamentals</strong>, IBM SkillsBuild (<a href="https://www.credly.com/badges/a1ef7a00-3d04-4fe1-bf7b-22a3d0224343/public_url">verify on Credly</a>)</h3>
-        <span class="when">May 2026</span>
-      </div>
+      <h3 class="cert"><strong>Cybersecurity Fundamentals</strong>, IBM SkillsBuild (<a href="https://www.credly.com/badges/a1ef7a00-3d04-4fe1-bf7b-22a3d0224343/public_url">verify on Credly</a>)<span class="sep"> | </span><span class="when">May 2026</span></h3>
     </div>
   </section>
 
   <section>
     <h2>Skills and Languages</h2>
-    <dl class="skills">
-      <dt>Programming</dt><dd>C#, Kotlin, TypeScript, JavaScript, Python, PHP, SQL, Lua</dd>
-      <dt>Front-end</dt><dd>React, Tailwind CSS, Bootstrap, HTML, CSS</dd>
-      <dt>Back-end</dt><dd>ASP.NET Core, Entity Framework Core, FastAPI, REST APIs, JWT</dd>
-      <dt>Data</dt><dd>PostgreSQL, Oracle (SQL, PL/SQL), MySQL</dd>
-      <dt>DevOps and tools</dt><dd>Docker, GitHub Actions (CI/CD), Git, unit testing, Postman, Visual Studio, Blender</dd>
-      <dt>Languages</dt><dd>English, French, German</dd>
-    </dl>
+    <div class="skills">
+      <p><strong>Programming languages:</strong> C#, Java, Kotlin, TypeScript, JavaScript, Python, PHP, SQL, Lua</p>
+      <p><strong>Front-end:</strong> React, Tailwind CSS, Bootstrap, HTML, CSS</p>
+      <p><strong>Back-end:</strong> ASP.NET Core, Jakarta EE, Spring Boot, FastAPI, REST APIs, JWT</p>
+      <p><strong>Data:</strong> PostgreSQL, Oracle (SQL, PL/SQL), MySQL, Entity Framework Core, JPA/Hibernate</p>
+      <p><strong>DevOps and tools:</strong> Docker, GitHub Actions (CI/CD), Git, unit testing, Postman, Visual Studio, Blender</p>
+      <p><strong>Languages:</strong> English, French, German</p>
+    </div>
   </section>
 
-  <section>
-    <h2>Interests</h2>
-    <ul class="points points--inline">
-      <li>3D Animating</li>
-      <li>Game Design &amp; Development</li>
-    </ul>
-  </section>
 </body>
 </html>

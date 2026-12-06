@@ -103,19 +103,24 @@ a {
 }
 
 .contact {
-  display: flex;
-  flex-wrap: wrap;
-  column-gap: 15pt;
-  padding: 0;
-  list-style: none;
   color: var(--ink-soft);
   font-size: 8.9pt;
+}
+
+/* Separators are real text (" | "), not CSS gaps: a parser reading the PDF as plain text
+   then still sees where the phone number ends and the email begins. */
+.sep {
+  color: var(--mark);
 }
 
 /* The internship the CV is for, read before anything else. */
 .goal {
   margin-top: 2pt;
   color: var(--accent);
+}
+
+.goal + .goal {
+  margin-top: 0;
 }
 
 .goal + .contact {
@@ -135,29 +140,26 @@ section {
 h2 {
   margin-bottom: 3pt;
   color: var(--accent);
-  font-size: 8.3pt;
+  font-size: 8.6pt;
   font-weight: 600;
-  letter-spacing: 0.09em;
   text-transform: uppercase;
 }
 
+/* No letter-spacing on the headings: with 0.09em, pdftotext read "EDUCATION" as
+   "E D U C AT I O N", and a parser that misses a heading misfiles the whole section. */
+
 .entry + .entry {
   margin-top: 5pt;
-}
-
-.entry__head {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 12pt;
 }
 
 .role {
   color: var(--ink-title);
 }
 
+/* Dates stay on the same line as what they date. Pushed to the right margin, they were read
+   as a separate column and came out of the PDF after the whole section, cut off from their
+   degree or project. */
 .when {
-  flex-shrink: 0;
   color: var(--ink-muted);
   font-size: 9.1pt;
 }
@@ -200,42 +202,22 @@ ul.points li + li {
 }
 
 ul.points li::before {
-  content: "–";
+  content: "•";
   display: inline-block;
   width: 10pt;
   text-indent: 0;
   color: var(--mark);
 }
 
-/* Short dash items on one row (hobbies) */
-
-ul.points--inline {
-  display: flex;
-  flex-wrap: wrap;
-  column-gap: 18pt;
-  margin-top: 0;
-}
-
-ul.points--inline li + li {
-  margin-top: 0;
-}
-
 /* Skills and languages */
 
-.skills {
-  display: grid;
-  grid-template-columns: 30mm 1fr;
-  row-gap: 1.5pt;
+/* One "Label: values" line per row, not a two-column grid: a grid came out of the PDF as all
+   the labels followed by all the values. */
+.skills p {
+  padding-left: 10pt;
+  text-indent: -10pt;
 }
 
-.skills dt {
-  font-weight: 600;
-}
-
-.skills dd {
-  margin: 0;
-}
-
-.nowrap {
-  white-space: nowrap;
+.skills p + p {
+  margin-top: 1.5pt;
 }

@@ -4,9 +4,11 @@
 //
 // Edge stamps every PDF with Creator "Mozilla/5.0 ... HeadlessChrome ... Edg/..." and Producer
 // "Skia/PDF". cleanMetadata() rewrites the document information so it holds only the title, the
-// author and the dates.
+// author and the dates. Skia also names its font subsets AAAAAA+, BAAAAA+, CAAAAA+..., a pattern
+// no other PDF writer uses; renameSubsetTags() swaps them for tags derived from a hash.
 import { chromium } from "playwright";
 import { writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import path from "node:path";
 
@@ -25,7 +27,7 @@ for (const { source, output } of versions) {
   const author = await page.evaluate(() => document.querySelector('meta[name="author"]')?.content ?? "");
 
   const printed = await page.pdf({ preferCSSPageSize: true, printBackground: true, tagged: true });
-  const pdf = cleanMetadata(printed, author);
+  const pdf = renameSubsetTags(cleanMetadata(printed, author), output);
   await writeFile(path.join(root, output), pdf);
 
   const pageCount = (pdf.toString("latin1").match(/\/Type\s*\/Page(?!s)/g) ?? []).length;
@@ -36,6 +38,19 @@ for (const { source, output } of versions) {
 }
 
 await browser.close();
+
+// Replaces each font subset tag ("AAAAAA+SourceSerif4-Regular") with six letters taken from a
+// hash of the output name and the font name, so a rebuild gives the same tags. The tag keeps its
+// length, so no byte offset moves and the cross-reference table stays valid.
+function renameSubsetTags(buffer, seed) {
+  const pdf = buffer.toString("latin1");
+  const renamed = pdf.replace(/\/([A-Z]{6})\+([A-Za-z0-9-]+)/g, (_, tag, font) => {
+    const digest = createHash("sha256").update(`${seed}:${font}`).digest();
+    const newTag = Array.from(digest.subarray(0, 6), (byte) => String.fromCharCode(65 + (byte % 26))).join("");
+    return `/${newTag}+${font}`;
+  });
+  return Buffer.from(renamed, "latin1");
+}
 
 // Replaces the PDF's document information dictionary with Title, Author, CreationDate and
 // ModDate (dropping Creator and Producer), then shifts the cross-reference offsets to match.
@@ -56,7 +71,10 @@ function cleanMetadata(buffer, author) {
   }
 
   const oldInfo = pdf.slice(objStart, objEnd);
-  const field = (key) => new RegExp(`/${key} (\\((?:\\\\.|[^\\\\)])*\\))`).exec(oldInfo)?.[1];
+  // A value is a literal string "(...)" or, when it has non-ASCII characters (the French
+  // title's "é"), a UTF-16 hex string "<FEFF...>". Matching only the first form dropped the
+  // French PDF's title.
+  const field = (key) => new RegExp(`/${key} (\\((?:\\\\.|[^\\\\)])*\\)|<[0-9A-Fa-f\\s]*>)`).exec(oldInfo)?.[1];
   const entries = [
     ["Title", field("Title")],
     ["Author", author && `(${author.replace(/[\\()]/g, "\\$&")})`],
