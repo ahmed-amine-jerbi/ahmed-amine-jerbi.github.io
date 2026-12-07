@@ -10,67 +10,66 @@
   <header class="header">
     <h1 class="name">Ahmed Jerbi</h1>
     <p class="headline">Full-Stack Developer Intern</p>
-    <p class="goal"><strong>Seeking a 4–6 month end-of-studies internship (PFE)</strong> in software development</p>
-    <p class="goal">On-site in Tunis, abroad or remote</p>
+    <p class="goal"><strong>Seeking a 4–6 month end-of-studies internship (PFE)</strong>, on-site in Tunis, abroad or remote</p>
     <p class="contact">Tunis, Tunisia<span class="sep"> | </span><a href="tel:+21625541819">+216 25 541 819</a><span class="sep"> | </span><a href="mailto:ahmedamine.jerbi@esen.tn">ahmedamine.jerbi@esen.tn</a></p>
     <p class="contact"><a href="https://www.linkedin.com/in/ahmed-amine-jerbi/">linkedin.com/in/ahmed-amine-jerbi</a><span class="sep"> | </span><a href="https://github.com/ahmed-amine-jerbi">github.com/ahmed-amine-jerbi</a><span class="sep"> | </span><a href="https://ahmed-amine-jerbi.github.io/">ahmed-amine-jerbi.github.io</a></p>
   </header>
 
   <section>
     <h2>Summary</h2>
-    <p>Final-year Business Information Systems student at ESEN (Université de la Manouba). I build full-stack web applications, usually with ASP.NET Core or Java on the back end, React on the front end and PostgreSQL. I work in small steps and test each one, and in a team I explain my technical choices in plain words.</p>
+    <p>Final-year Business Information Systems student at ESEN (University of Manouba) who builds full-stack web applications, usually with ASP.NET Core or Java on the back end, React on the front end and PostgreSQL. Works in small, tested steps and explains technical choices in plain words.</p>
   </section>
 
   <section>
     <h2>Education</h2>
     <div class="entry">
-      <h3><strong>Bachelor's Degree in Business Information Systems</strong><span class="sep"> | </span><span class="when">2024 – 2027 (expected)</span></h3>
-      <p class="where">École Supérieure de l'Économie Numérique (ESEN), Université de la Manouba, Tunisia</p>
+      <h3><strong>Bachelor's Degree in Business Information Systems</strong><span class="sep"> | </span><span class="when">Sep 2024 – Jun 2027 (expected)</span></h3>
+      <p class="where">Higher School of Digital Economy (ESEN), University of Manouba, Tunisia</p>
     </div>
     <div class="entry">
-      <h3><strong>Baccalaureate in Computer Science, with honours</strong><span class="sep"> | </span><span class="when">2024</span></h3>
-      <p class="where">Lycée Rue de Russie, Tunis</p>
+      <h3><strong>Baccalaureate in Computer Science, with honors</strong><span class="sep"> | </span><span class="when">Jun 2024</span></h3>
+      <p class="where">Rue de Russie High School, Tunis</p>
     </div>
   </section>
 
   <section>
-    <h2>Projects</h2>
+    <h2>Project Experience</h2>
 
     <div class="entry">
-      <h3><strong>RéservaSalles</strong>, <span class="role">room and equipment booking</span><span class="sep"> | </span><span class="when">Oct – Dec 2026</span></h3>
-      <p class="meta">University project, ESEN | Java, Jakarta EE, Spring Boot, PostgreSQL | <a href="https://github.com/ahmed-amine-jerbi/ReservaSalles">github.com/ahmed-amine-jerbi/ReservaSalles</a></p>
+      <h3><strong>RéservaSalles</strong>, <span class="role">room and equipment booking</span><span class="sep"> | </span><span class="when">University project, ESEN</span><span class="sep"> | </span><span class="when">Oct – Dec 2026</span></h3>
+      <p class="meta">Java, Jakarta EE, Spring Boot, PostgreSQL | <a href="https://github.com/ahmed-amine-jerbi/ReservaSalles">github.com/ahmed-amine-jerbi/ReservaSalles</a></p>
       <ul class="points">
-        <li>Built a Jakarta EE web app on Tomcat (Servlets, JSP, JPA/Hibernate) for booking rooms and equipment, with an approval step for administrators.</li>
-        <li>Enforced the booking rules (no overlapping slots, room capacity, equipment stock) in a single transaction, with a row lock to serialize concurrent requests for the same room.</li>
-        <li>Added a JAX-RS REST API and a separate read-only Spring Boot service for room occupancy reports.</li>
+        <li>Built a Jakarta EE web app on Tomcat (Servlets, JSP, JPA/Hibernate) for booking rooms and equipment, with administrator approval.</li>
+        <li>Enforced booking rules (no overlaps, room capacity, equipment stock) in one transaction, with a row lock to serialize concurrent requests.</li>
+        <li>Added a 5-endpoint JAX-RS REST API and a separate read-only Spring Boot service for occupancy reports.</li>
       </ul>
     </div>
 
     <div class="entry">
-      <h3><strong>Marketlens</strong>, <span class="role">market prices and forecasts</span><span class="sep"> | </span><span class="when">Aug – Nov 2026</span></h3>
-      <p class="meta">Personal project | React, TypeScript, ASP.NET Core, PostgreSQL, Python | <a href="https://github.com/ahmed-amine-jerbi/marketlens">github.com/ahmed-amine-jerbi/marketlens</a></p>
+      <h3><strong>Marketlens</strong>, <span class="role">market prices and forecasts</span><span class="sep"> | </span><span class="when">Personal project</span><span class="sep"> | </span><span class="when">Aug – Nov 2026</span></h3>
+      <p class="meta">React, TypeScript, ASP.NET Core, PostgreSQL, Python | <a href="https://github.com/ahmed-amine-jerbi/marketlens">github.com/ahmed-amine-jerbi/marketlens</a></p>
       <ul class="points">
-        <li>Built a web app that tracks 161 currencies, 31 cryptocurrencies and 50 US stocks and ETFs, and pushes crypto prices to every viewer each second over SignalR.</li>
+        <li>Built a web app tracking 161 currencies, 31 cryptocurrencies and 50 US stocks and ETFs, with crypto prices pushed every second over SignalR.</li>
         <li>Wrote a Python forecasting service that gives each chart a 7-day price range and tracks how often past ranges were right.</li>
-        <li>Containerized the three services with Docker and set up GitHub Actions to test each one on every push.</li>
+        <li>Containerized 3 services with Docker and set up GitHub Actions CI with 250+ tests per push.</li>
       </ul>
     </div>
 
     <div class="entry">
-      <h3><strong>ReturnFlow</strong>, <span class="role">returns and claims for online shops</span><span class="sep"> | </span><span class="when">Jun – Sep 2026</span></h3>
-      <p class="meta">Personal project | React, ASP.NET Core, PostgreSQL, JWT, Python, scikit-learn | <a href="https://github.com/ahmed-amine-jerbi/returnflow">github.com/ahmed-amine-jerbi/returnflow</a></p>
+      <h3><strong>ReturnFlow</strong>, <span class="role">returns and claims for online shops</span><span class="sep"> | </span><span class="when">Personal project</span><span class="sep"> | </span><span class="when">Jun – Sep 2026</span></h3>
+      <p class="meta">React, ASP.NET Core, PostgreSQL, JWT, Python, scikit-learn | <a href="https://github.com/ahmed-amine-jerbi/returnflow">github.com/ahmed-amine-jerbi/returnflow</a></p>
       <ul class="points">
-        <li>Wrote a unit-tested C# decision policy that approves, rejects or escalates each claim based on the category and risk score from a Python model.</li>
-        <li>Routed only unclear, risky or large claims to support agents and let any customer ask for a human review, so the model never decides a claim alone.</li>
-        <li>Modelled the process in BPMN and built a manager dashboard for automation rate and time to decision.</li>
+        <li>Wrote a C# decision policy, covered by 19 unit tests, that approves, rejects or escalates each claim from a Python model's category and risk score.</li>
+        <li>Tuned the scikit-learn model's confidence thresholds so it decides 54% of claims on its own at 97.5% accuracy and sends the rest to an agent.</li>
+        <li>Modeled the process in BPMN and built a manager dashboard for automation rate and time to decision.</li>
       </ul>
     </div>
 
     <div class="entry">
-      <h3><strong>E-Student</strong>, <span class="role">classroom management platform</span><span class="sep"> | </span><span class="when">Feb – May 2026</span></h3>
-      <p class="meta">End-of-year project (PFA), ESEN | PHP, MySQL, C# | <a href="https://github.com/ahmed-amine-jerbi/E-Student-Platform">github.com/ahmed-amine-jerbi/E-Student-Platform</a></p>
+      <h3><strong>E-Student</strong>, <span class="role">classroom management platform</span><span class="sep"> | </span><span class="when">End-of-year project (PFA), ESEN</span><span class="sep"> | </span><span class="when">Feb – May 2026</span></h3>
+      <p class="meta">PHP, MySQL, C# | <a href="https://github.com/ahmed-amine-jerbi/E-Student-Platform">github.com/ahmed-amine-jerbi/E-Student-Platform</a></p>
       <ul class="points">
-        <li>Built a PHP school platform where teachers post homework, take attendance and enter grades, and students follow their courses and timetable.</li>
+        <li>Built a PHP school platform for 3 roles (student, teacher, admin) covering homework, attendance, grades, course channels and timetables.</li>
         <li>Designed the 18-table MySQL database, with hashed passwords and prepared statements for every query.</li>
         <li>Rewrote it as a <a href="https://github.com/ahmed-amine-jerbi/E-Student-.NET-Project">C# desktop app</a> (Windows Forms) on the same database and accounts.</li>
       </ul>
@@ -91,8 +90,9 @@
       <p><strong>Front-end:</strong> React, Tailwind CSS, Bootstrap, HTML, CSS</p>
       <p><strong>Back-end:</strong> ASP.NET Core, Jakarta EE, Spring Boot, FastAPI, REST APIs, JWT</p>
       <p><strong>Data:</strong> PostgreSQL, Oracle (SQL, PL/SQL), MySQL, Entity Framework Core, JPA/Hibernate</p>
+      <p><strong>Analysis and modeling:</strong> BPMN process modeling, UML, KPI dashboards</p>
       <p><strong>DevOps and tools:</strong> Docker, GitHub Actions (CI/CD), Git, Unit testing, Postman, Visual Studio, Blender</p>
-      <p><strong>Languages:</strong> English, French, German</p>
+      <p><strong>Languages:</strong> English (Fluent), French (Fluent), German (Intermediate)</p>
     </div>
   </section>
 

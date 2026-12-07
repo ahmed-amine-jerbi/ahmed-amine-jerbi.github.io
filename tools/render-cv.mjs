@@ -24,10 +24,15 @@ const page = await browser.newPage();
 for (const { source, output } of versions) {
   await page.goto(pathToFileURL(path.join(root, source)).href, { waitUntil: "networkidle" });
   await page.evaluate(() => document.fonts.ready);
-  const author = await page.evaluate(() => document.querySelector('meta[name="author"]')?.content ?? "");
+  const { author, lang } = await page.evaluate(() => ({
+    author: document.querySelector('meta[name="author"]')?.content ?? "",
+    lang: document.documentElement.lang,
+  }));
 
-  const printed = await page.pdf({ preferCSSPageSize: true, printBackground: true, tagged: true });
-  const pdf = renameSubsetTags(cleanMetadata(printed, author), output);
+  // Untagged: the structure tree was a quarter of the file (14 KB, uncompressed), and parsers read
+  // the text stream, whose order already follows the page.
+  const printed = await page.pdf({ preferCSSPageSize: true, printBackground: true, tagged: false });
+  const pdf = renameSubsetTags(cleanMetadata(printed, author, lang), output);
   await writeFile(path.join(root, output), pdf);
 
   const pageCount = (pdf.toString("latin1").match(/\/Type\s*\/Page(?!s)/g) ?? []).length;
@@ -52,37 +57,60 @@ function renameSubsetTags(buffer, seed) {
   return Buffer.from(renamed, "latin1");
 }
 
-// Replaces the PDF's document information dictionary with Title, Author, CreationDate and
-// ModDate (dropping Creator and Producer), then shifts the cross-reference offsets to match.
-// Handles the layout Edge writes: one classic xref table and an uncompressed Info object.
-function cleanMetadata(buffer, author) {
-  const pdf = buffer.toString("latin1");
-  const trailerAt = pdf.lastIndexOf("trailer");
-  const infoRef = /\/Info (\d+) 0 R/.exec(pdf.slice(trailerAt));
+// Rewrites the document information dictionary to hold only Title, Author, CreationDate and
+// ModDate (dropping Creator and Producer), and puts the page's language in the catalog (/Lang):
+// Edge only writes it into tagged PDFs. Handles the layout Edge writes: one classic xref table and
+// uncompressed Info and Root objects.
+function cleanMetadata(buffer, author, lang) {
+  let pdf = buffer.toString("latin1");
+  const trailer = pdf.slice(pdf.lastIndexOf("trailer"));
+  const infoNum = /\/Info (\d+) 0 R/.exec(trailer)?.[1];
+  const rootNum = /\/Root (\d+) 0 R/.exec(trailer)?.[1];
+  if (!infoNum || !rootNum) {
+    throw new Error("Unexpected PDF layout: expected Info and Root entries in the trailer.");
+  }
+
+  pdf = replaceObject(pdf, infoNum, (oldInfo) => {
+    // A value is a literal string "(...)" or, when it has non-ASCII characters (the French
+    // title's "é"), a UTF-16 hex string "<FEFF...>". Matching only the first form dropped the
+    // French PDF's title.
+    const field = (key) => new RegExp(`/${key} (\\((?:\\\\.|[^\\\\)])*\\)|<[0-9A-Fa-f\\s]*>)`).exec(oldInfo)?.[1];
+    const entries = [
+      ["Title", field("Title")],
+      ["Author", author && `(${author.replace(/[\\()]/g, "\\$&")})`],
+      ["CreationDate", field("CreationDate")],
+      ["ModDate", field("ModDate")],
+    ].filter(([, value]) => value);
+    return `<<${entries.map(([key, value]) => `/${key} ${value}`).join("\n")}>>`;
+  });
+
+  if (lang) {
+    pdf = replaceObject(pdf, rootNum, (catalog) =>
+      catalog.includes("/Lang") ? catalog : catalog.replace("<<", `<</Lang (${lang})\n`),
+    );
+  }
+  return Buffer.from(pdf, "latin1");
+}
+
+// Swaps the body of object `num` for transform(body), then moves every later byte offset in the
+// cross-reference table, and startxref, by the change in length.
+function replaceObject(pdf, num, transform) {
   const xrefAt = pdf.lastIndexOf("\nxref\n") + 1;
-  if (trailerAt < 0 || !infoRef || xrefAt === 0 || pdf.indexOf("\nxref\n") + 1 !== xrefAt) {
-    throw new Error("Unexpected PDF layout: expected one xref table and an Info entry in the trailer.");
+  const trailerAt = pdf.lastIndexOf("trailer");
+  if (xrefAt === 0 || pdf.indexOf("\nxref\n") + 1 !== xrefAt || trailerAt < xrefAt) {
+    throw new Error("Unexpected PDF layout: expected one classic xref table.");
   }
 
-  const objStart = pdf.indexOf(`\n${infoRef[1]} 0 obj\n`) + 1;
-  const objEnd = pdf.indexOf("endobj", objStart) + "endobj".length;
-  if (objStart === 0 || objEnd > xrefAt) {
-    throw new Error(`Info object ${infoRef[1]} not found before the xref table.`);
+  const header = `${num} 0 obj\n`;
+  const objStart = pdf.indexOf(`\n${header}`) + 1;
+  const bodyEnd = pdf.indexOf("\nendobj", objStart);
+  if (objStart === 0 || bodyEnd > xrefAt) {
+    throw new Error(`Object ${num} not found before the xref table.`);
   }
 
-  const oldInfo = pdf.slice(objStart, objEnd);
-  // A value is a literal string "(...)" or, when it has non-ASCII characters (the French
-  // title's "é"), a UTF-16 hex string "<FEFF...>". Matching only the first form dropped the
-  // French PDF's title.
-  const field = (key) => new RegExp(`/${key} (\\((?:\\\\.|[^\\\\)])*\\)|<[0-9A-Fa-f\\s]*>)`).exec(oldInfo)?.[1];
-  const entries = [
-    ["Title", field("Title")],
-    ["Author", author && `(${author.replace(/[\\()]/g, "\\$&")})`],
-    ["CreationDate", field("CreationDate")],
-    ["ModDate", field("ModDate")],
-  ].filter(([, value]) => value);
-  const newInfo = `${infoRef[1]} 0 obj\n<<${entries.map(([key, value]) => `/${key} ${value}`).join("\n")}>>\nendobj`;
-  const shift = newInfo.length - oldInfo.length;
+  const oldBody = pdf.slice(objStart + header.length, bodyEnd);
+  const newBody = transform(oldBody);
+  const shift = newBody.length - oldBody.length;
 
   const xref = pdf.slice(xrefAt, trailerAt).replace(/^(\d{10}) (\d{5}) n/gm, (entry, offset, generation) => {
     const value = Number(offset);
@@ -90,5 +118,5 @@ function cleanMetadata(buffer, author) {
   });
   const tail = pdf.slice(trailerAt).replace(/startxref\s+(\d+)/, (_, offset) => `startxref\n${Number(offset) + shift}`);
 
-  return Buffer.from(pdf.slice(0, objStart) + newInfo + pdf.slice(objEnd, xrefAt) + xref + tail, "latin1");
+  return pdf.slice(0, objStart + header.length) + newBody + pdf.slice(bodyEnd, xrefAt) + xref + tail;
 }
