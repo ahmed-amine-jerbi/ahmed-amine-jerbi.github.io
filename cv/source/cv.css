@@ -44,11 +44,11 @@ html {
 
 body {
   margin: 0;
-  padding: 14pt 15mm 0;
+  padding: 16pt 15mm 0;
   color: var(--ink);
   font-family: "Source Serif 4", Georgia, serif;
   font-size: 10pt;
-  line-height: 12.9pt; /* fixed, so every font size shares one line pitch */
+  line-height: 13pt; /* fixed, so every font size shares one line pitch */
   text-wrap: pretty;
 }
 
@@ -123,7 +123,7 @@ a {
 /* Sections */
 
 section {
-  margin-top: 6.5pt;
+  margin-top: 7pt;
 }
 
 .header + section {
@@ -154,7 +154,7 @@ h2::after {
    "E D U C AT I O N", and a parser that misses a heading misfiles the whole section. */
 
 .entry + .entry {
-  margin-top: 6pt;
+  margin-top: 6.5pt;
 }
 
 h3 strong {
