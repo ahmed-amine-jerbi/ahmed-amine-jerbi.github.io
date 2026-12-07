@@ -200,9 +200,9 @@ export const FR = [
   ["<li>Threat analysis</li>", "<li>Analyse des menaces</li>"],
   [">Verify on Credly<svg", ">Vérifier sur Credly<svg"],
   ['<h3 class="languages__title">Languages</h3>', '<h3 class="languages__title">Langues</h3>'],
-  ["<dt>English</dt>", "<dt>Anglais</dt>"],
-  ["<dt>French</dt>", "<dt>Français</dt>"],
-  ["<dt>German</dt>", "<dt>Allemand</dt>"],
+  ["<dt>English</dt><dd>Fluent</dd>", "<dt>Anglais</dt><dd>Courant</dd>"],
+  ["<dt>French</dt><dd>Fluent</dd>", "<dt>Français</dt><dd>Courant</dd>"],
+  ["<dt>German</dt><dd>Intermediate</dd>", "<dt>Allemand</dt><dd>Intermédiaire</dd>"],
 
   // Contact
   ["The quickest way to reach me is email. I'm in Tunis, where it's", "Le plus rapide pour me joindre, c’est l’e-mail. Je suis à Tunis, où il est"],

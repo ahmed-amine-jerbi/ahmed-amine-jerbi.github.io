@@ -1637,6 +1637,12 @@ a.lang-switch__item:hover .flag {
   font-weight: 500;
 }
 
+.languages__list dd {
+  margin: var(--space-1) 0 0;
+  color: var(--ink-soft);
+  font-size: var(--step--1);
+}
+
 /* Contact */
 
 .contact {
