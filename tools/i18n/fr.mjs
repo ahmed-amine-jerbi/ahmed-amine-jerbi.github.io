@@ -72,7 +72,7 @@ export const FR = [
     "Four projects from 2026: two for university, two built on my own time, each planned, coded and tested end to end.",
     "Quatre projets de 2026&nbsp;: deux pour l’université, deux réalisés sur mon temps libre, chacun conçu, codé et testé de bout en bout.",
   ],
-  ["University project (Java EE course), ESEN · Dec 2026", "Projet universitaire (module Développement JEE), ESEN · déc. 2026"],
+  ["University project (Java EE course), ESEN · Oct – Dec 2026", "Projet universitaire (module Développement JEE), ESEN · oct. – déc. 2026"],
   [
     "Room and equipment booking for a school. Users pick a free slot on the day's planning and add the equipment they need, an administrator approves each request, and a separate service reports how busy every room is.",
     "Réservation de salles et d’équipements pour une école. L’utilisateur choisit un créneau libre sur le planning du jour et ajoute le matériel dont il a besoin, un administrateur valide chaque demande, et un service séparé calcule l’occupation de chaque salle.",
@@ -109,7 +109,7 @@ export const FR = [
     'alt="Marketlens Bitcoin page: the price, a one-month chart that ends in a shaded seven-day forecast range, and a currency converter."',
     'alt="Page Bitcoin de Marketlens : le cours, un graphique sur un mois qui se termine par une fourchette de prévision à sept jours, et un convertisseur de devises."',
   ],
-  ["Personal project · Nov 2026 · Open source", "Projet personnel · nov. 2026 · Open source"],
+  ["Personal project · Aug – Nov 2026 · Open source", "Projet personnel · août – nov. 2026 · Open source"],
   [
     "Prices for currencies, crypto and US stocks, conversion between any two of them, history charts, and seven-day forecast ranges that publish how often they were right.",
     "Cours des devises, des cryptomonnaies et des actions américaines, conversion entre deux d’entre eux, graphiques historiques et fourchettes de prévision à sept jours qui publient leur taux de réussite.",
@@ -130,7 +130,7 @@ export const FR = [
     "<dt>Qualité</dt><dd>Des tests dans chaque partie, lancés par GitHub Actions&nbsp;; 7 décisions d’architecture rédigées</dd>",
   ],
   [">View on GitHub<svg", ">Voir sur GitHub<svg", 3],
-  ["Personal project · Oct – Nov 2026", "Projet personnel · oct. – nov. 2026"],
+  ["Personal project · Jun – Sep 2026", "Projet personnel · juin – sept. 2026"],
   [
     "Returns and claims for online shops, with the process modelled in BPMN. An AI service reads each claim and scores its risk, plain business rules decide, and a person can always step in.",
     "Retours et réclamations pour boutiques en ligne, avec le processus modélisé en BPMN. Un service d’IA lit chaque réclamation et évalue son risque, des règles métier simples décident, et une personne peut toujours intervenir.",
@@ -166,7 +166,7 @@ export const FR = [
   ["Web app<small>PHP</small>", "Appli web<small>PHP</small>"],
   ["Desktop app<small>C# Windows Forms</small>", "Appli bureau<small>C# Windows Forms</small>"],
   ["The main tables, and the one database both apps share.", "Les tables principales, et la base unique que partagent les deux applis."],
-  ["End-of-year project (PFA), ESEN · Mar – Apr 2026", "Projet de fin d’année (PFA), ESEN · mars – avr. 2026"],
+  ["End-of-year project (PFA), ESEN · Feb – May 2026", "Projet de fin d’année (PFA), ESEN · févr. – mai 2026"],
   [
     "A classroom platform for students, teachers and administrators: sign-up by programme, level and group, password-protected course channels, assignments, attendance, grades and timetables.",
     "Une plateforme pédagogique pour étudiants, enseignants et administrateurs&nbsp;: inscription par filière, niveau et groupe, canaux de cours protégés par mot de passe, devoirs, présences, notes et emplois du temps.",
